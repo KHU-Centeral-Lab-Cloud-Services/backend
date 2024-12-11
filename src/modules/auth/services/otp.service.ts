@@ -13,10 +13,24 @@ export class OtpService extends BaseRepository<Otp> {
 
   auditLog = true;
 
-  constructor(prismaService: PrismaService, auditLogService: AuditLogService) {
+  constructor(
+    prismaService: PrismaService,
+    auditLogService: AuditLogService,
+  ) {
     super({
       client: prismaService.otp,
       auditLogService: auditLogService,
+    });
+  }
+
+  async findByIdentifier(identifier: string): Promise<Otp> {
+    return this.client.findFirst({
+      where: {
+        AND: {
+          identifier: identifier,
+          deletedAt: null,
+        },
+      },
     });
   }
 }

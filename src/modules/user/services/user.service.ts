@@ -9,7 +9,7 @@ export type UserType = User;
 
 @Injectable()
 export class UserService extends BaseRepository<User> {
-  client = PrismaService['user'];
+  client: PrismaService['user'];
   table = 'user';
 
   events = [];

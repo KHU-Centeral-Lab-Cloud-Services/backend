@@ -1,15 +1,16 @@
+import { IsEmail, IsEnum, IsOptional, IsString } from 'class-validator';
 import { ApiProperty, ApiPropertyOptional } from '@nestjs/swagger';
-import { IsEmail, IsString, IsEnum, IsOptional } from 'class-validator';
-import { DevicePlatformEnum } from '../../modules/auth/enums/device-platform.enum';
+import { DevicePlatformEnum } from '../../modules/auth/enum/device-platform.enum';
 
 export class RegisterDto {
   @ApiProperty()
   @IsEmail()
   email: string;
 
-  @ApiProperty()
+  @ApiPropertyOptional()
   @IsString()
-  lastName: string;
+  @IsOptional()
+  password: string;
 
   @ApiPropertyOptional()
   @IsString()
