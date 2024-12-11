@@ -17,3 +17,14 @@ model User {
   updatedAt DateTime @updatedAt
   deletedAt DateTime
 }
+
+model Otp {
+  id         Int       @id @default(autoincrement())
+  identifier String    @db.VarChar(255)
+  code       Int
+  secret     String    @db.VarChar(255)
+  payload    Json?     @db.Json()
+  createdAt  DateTime  @default(now())
+  updatedAt  DateTime? @updatedAt
+  deletedAt  DateTime?
+}
