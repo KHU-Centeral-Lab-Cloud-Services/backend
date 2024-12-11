@@ -1,0 +1,201 @@
+import { ApiTags } from '@nestjs/swagger';
+import { Body, Controller, Post, Request } from '@nestjs/common';
+import { RegisterDto } from '../requests/auth/register.dto';
+import { UserService } from '../modules/user/services/user.service';
+import { OtpService } from '../modules/auth/services/otp.service';
+import * as crypto from 'crypto';
+import { DevicePlatformEnum } from '../modules/auth/enum/device-platform.enum';
+import { VerifyDto } from '../requests/auth/verift.dto';
+import authConfig from '../config/auth.config';
+import { UserTypeEnum } from '../modules/user/enums/user-type.enum';
+import { DeviceService } from '../modules/auth/services/device.service';
+import slugify from 'slugify';
+import { JwtService } from '@nestjs/jwt';
+import * as bcrypt from 'bcrypt';
+import configuration from '../config/configuration';
+
+
+@ApiTags('auth')
+@Controller('auth')
+export class AuthController {
+  constructor(
+    private readonly userService: UserService,
+    private readonly otpService: OtpService,
+    private readonly deviceService: DeviceService,
+    private readonly jwtService: JwtService,
+  ) {}
+
+  @Post('register')
+  async register(
+    @Request() req: any,
+    @Body() inputs: RegisterDto,
+  ): Promise<object> {
+    const user = await this.userService.findByEmail(inputs.email);
+
+
+    const deviceInfo = {
+      model: inputs?.model || req.headers['user-agent'] || 'unknown',
+      platform: inputs?.platform || DevicePlatformEnum.WEB_APP,
+      version: inputs?.version,
+      os: inputs?.os,
+      manufacturer: inputs?.manufacturer,
+    };
+
+    if (inputs.password) {
+      if (user && user.password) {
+        if (await bcrypt.compare(inputs.password, user.password)) {
+          const token = await this.generateJWTToken(user, deviceInfo);
+
+          return {
+            message: 'auth.login.password.success',
+            data: {
+              token: token,
+            },
+          };
+        } else {
+          throw new Error('passwordIncorrect');
+        }
+      } else {
+        throw new Error('UserNotFound');
+      }
+    }
+
+    const oldOtp = await this.otpService.findByIdentifier(inputs.email);
+
+    if (oldOtp) {
+      if (
+        Math.floor(
+          (new Date().getTime() - new Date(oldOtp.createdAt).getTime()) / 1000,
+        ) > authConfig.otp.expire_time
+      ) {
+        await this.otpService.delete(oldOtp.id);
+      } else {
+        return {
+          message: 'auth.login.otp.success',
+          data: {
+            secret: oldOtp.secret,
+            newUser: !user,
+          },
+        };
+      }
+    }
+
+    const otp = await this.otpService.create({
+      code: Math.floor(100000 + Math.random() * 900000),
+      secret: crypto.randomBytes(20).toString('hex'),
+      payload: {
+        ipAddress:
+          req.headers['x-forwarded-for'] ||
+          req.socket.remoteAddress ||
+          'Unknown',
+        userAgent: deviceInfo.model,
+      },
+      identifier: inputs.email,
+    });
+
+    //TODO: send Email
+    const emailBody = `code: ${otp.code}`;
+
+    return {
+      message: 'auth.register.otp.success',
+      data: {
+        secret: otp.secret,
+      },
+    };
+  }
+
+
+  @Post('verify')
+  async verify(
+    @Request() req: any,
+    @Body() inputs: VerifyDto,
+  ): Promise<object> {
+    const otp = await this.otpService.findByIdentifier(inputs.identifier);
+
+    let user,
+      token = null;
+
+    if (!otp) {
+      throw new Error('Invalid Otp Exception');
+    }
+
+    const deviceInfo = {
+      model: inputs?.model || req.headers['user-agent'] || 'unknown',
+      platform: inputs?.platform || DevicePlatformEnum.WEB_APP,
+      version: inputs?.version,
+      os: inputs?.os,
+      manufacturer: inputs?.manufacturer,
+    };
+    if (
+      Math.floor(
+        (new Date().getTime() - new Date(otp.createdAt).getTime()) / 1000,
+      ) < authConfig.otp.expire_time
+    ) {
+      if (otp.code === inputs.code && otp.secret === inputs.secret) {
+        user = await this.userService.findByEmail(inputs.identifier);
+
+        if (!user) {
+          user = await this.userService.create({
+            email: inputs.identifier,
+            type: UserTypeEnum.USER,
+          });
+        }
+        token = await this.generateJWTToken(user, deviceInfo);
+        await this.otpService.delete(otp.id);
+      } else {
+        throw new Error('OTP is incorrect');
+      }
+    } else {
+      await this.otpService.delete(otp.id);
+      throw new Error('OTP is expired');
+    }
+
+    return {
+      message: 'auth.verify.success',
+      data: {
+        token: token,
+      },
+    };
+  }
+
+  async generateJWTToken(
+    user: any,
+    deviceInfo: {
+      model: string;
+      platform: DevicePlatformEnum;
+      version: string;
+      os: string;
+      manufacturer: string;
+    },
+  ) {
+    const uuid = slugify(
+      `${user.id}_${deviceInfo.model}_${deviceInfo.platform}`,
+      '_',
+    );
+
+    let device = await this.deviceService.findWithUUID(uuid);
+
+    if (!device) {
+      device = await this.deviceService.create({
+        userId: user.id,
+        uuid: uuid,
+        model: deviceInfo.model,
+        platform: deviceInfo.platform,
+        version: deviceInfo.version,
+        os: deviceInfo.os,
+        manufacturer: deviceInfo.manufacturer,
+        lastLoginAt: new Date(),
+      });
+    } else {
+      device = await this.deviceService.update(device.id, {
+        lastLoginAt: new Date(),
+        deletedAt: null,
+      });
+    }
+
+    return this.jwtService.sign({
+      userId: user.id,
+      deviceId: device.id,
+    });
+  }
+}
