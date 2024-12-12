@@ -7,10 +7,13 @@ import * as process from 'process';
 import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
-import { AuthController } from './controllers/auth.controller';
+import { AuthController } from './controllers/auth/auth.controller';
 import { ConfigService } from '@nestjs/config';
 import { UserModule } from './modules/user/user.module';
 import { TokenModule } from './modules/token/jwt.module';
+import { I18nModule } from 'nestjs-i18n';
+import { UserController } from './controllers/user/user.controller';
+import * as path from 'path';
 
 @Module({
   imports: [
@@ -21,8 +24,15 @@ import { TokenModule } from './modules/token/jwt.module';
     EventEmitterModule.forRoot(),
     UserModule,
     TokenModule,
+    I18nModule.forRoot({
+      fallbackLanguage: 'fa',
+      loaderOptions: {
+        path: path.join(__dirname, '/i18n/'),
+        watch: true,
+      },
+    }),
   ],
-  controllers: [AppController, AuthController],
+  controllers: [AppController, AuthController, UserController],
   providers: [AppService, ConfigService],
 })
 export class AppModule {}
