@@ -19,8 +19,6 @@ export class UserController {
     @Body() inputs: CompleteSignUp,
     @I18n() i18n: I18nContext,
   ): Promise<object> {
-    console.log(req);
-    console.log(req.user);
     const user = await this.userService.findById(req.user.id);
     if (!user) {
       throw Error('user Not found');
