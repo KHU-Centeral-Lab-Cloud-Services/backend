@@ -32,7 +32,6 @@ export class AuthController {
   ): Promise<object> {
     const user = await this.userService.findByEmail(inputs.email);
 
-
     const deviceInfo = {
       model: inputs?.model || req.headers['user-agent'] || 'unknown',
       platform: inputs?.platform || DevicePlatformEnum.WEB_APP,
@@ -103,7 +102,6 @@ export class AuthController {
       },
     };
   }
-
 
   @Post('verify')
   async verify(

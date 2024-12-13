@@ -13,6 +13,8 @@ import { UserModule } from './modules/user/user.module';
 import { TokenModule } from './modules/token/jwt.module';
 import { I18nModule } from 'nestjs-i18n';
 import { UserController } from './controllers/user/user.controller';
+import { RedisModule } from './modules/redis/redis.module';
+import { AuthUtilService } from './modules/auth/services/auth-util.service';
 import * as path from 'path';
 
 @Module({
@@ -31,8 +33,9 @@ import * as path from 'path';
         watch: true,
       },
     }),
+    RedisModule,
   ],
   controllers: [AppController, AuthController, UserController],
-  providers: [AppService, ConfigService],
+  providers: [AppService, ConfigService, AuthUtilService],
 })
 export class AppModule {}
