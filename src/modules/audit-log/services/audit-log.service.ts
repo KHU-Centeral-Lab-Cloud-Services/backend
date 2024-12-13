@@ -19,7 +19,7 @@ export class AuditLogService {
     };
   }): Promise<InsertOneResult> {
     return this.connection
-      .useDb(process.env.MONGO_DB_URI)
+      .useDb(process.env.MONGO_DB_DATABASE || 'cloud_services')
       .collection(inputs.collection)
       .insertOne({
         ...inputs.data,

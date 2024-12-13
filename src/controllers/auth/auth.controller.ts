@@ -1,19 +1,18 @@
 import { ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Post, Request } from '@nestjs/common';
-import { RegisterDto } from '../requests/auth/register.dto';
-import { UserService } from '../modules/user/services/user.service';
-import { OtpService } from '../modules/auth/services/otp.service';
+import { RegisterDto } from '../../requests/auth/register.dto';
+import { UserService } from '../../modules/user/services/user.service';
+import { OtpService } from '../../modules/auth/services/otp.service';
 import * as crypto from 'crypto';
-import { DevicePlatformEnum } from '../modules/auth/enum/device-platform.enum';
-import { VerifyDto } from '../requests/auth/verift.dto';
-import authConfig from '../config/auth.config';
-import { UserTypeEnum } from '../modules/user/enums/user-type.enum';
-import { DeviceService } from '../modules/auth/services/device.service';
+import { DevicePlatformEnum } from '../../modules/auth/enum/device-platform.enum';
+import { VerifyDto } from '../../requests/auth/verift.dto';
+import authConfig from '../../config/auth.config';
+import { UserTypeEnum } from '../../modules/user/enums/user-type.enum';
+import { DeviceService } from '../../modules/auth/services/device.service';
 import slugify from 'slugify';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
-import configuration from '../config/configuration';
-
+import { I18n, I18nContext } from 'nestjs-i18n';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -25,13 +24,13 @@ export class AuthController {
     private readonly jwtService: JwtService,
   ) {}
 
-  @Post('register')
-  async register(
+  @Post('login')
+  async login(
     @Request() req: any,
     @Body() inputs: RegisterDto,
+    @I18n() i18n: I18nContext,
   ): Promise<object> {
     const user = await this.userService.findByEmail(inputs.email);
-
 
     const deviceInfo = {
       model: inputs?.model || req.headers['user-agent'] || 'unknown',
@@ -47,7 +46,7 @@ export class AuthController {
           const token = await this.generateJWTToken(user, deviceInfo);
 
           return {
-            message: 'auth.login.password.success',
+            message: i18n.t('auth.login.password.success'),
             data: {
               token: token,
             },
@@ -71,7 +70,7 @@ export class AuthController {
         await this.otpService.delete(oldOtp.id);
       } else {
         return {
-          message: 'auth.login.otp.success',
+          message: i18n.t('auth.login.otp.success'),
           data: {
             secret: oldOtp.secret,
             newUser: !user,
@@ -97,18 +96,18 @@ export class AuthController {
     const emailBody = `code: ${otp.code}`;
 
     return {
-      message: 'auth.register.otp.success',
+      message: i18n.t('auth.login.otp.success'),
       data: {
         secret: otp.secret,
       },
     };
   }
 
-
   @Post('verify')
   async verify(
     @Request() req: any,
     @Body() inputs: VerifyDto,
+    @I18n() i18n: I18nContext,
   ): Promise<object> {
     const otp = await this.otpService.findByIdentifier(inputs.identifier);
 
@@ -151,7 +150,7 @@ export class AuthController {
     }
 
     return {
-      message: 'auth.verify.success',
+      message: i18n.t('auth.verify.success'),
       data: {
         token: token,
       },
