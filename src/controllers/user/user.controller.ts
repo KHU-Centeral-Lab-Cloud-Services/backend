@@ -6,6 +6,8 @@ import { CompleteSignUp } from '../../requests/user/complete-sign-up';
 import * as bcrypt from 'bcrypt';
 import * as process from 'process';
 import { UserGuard } from '../../guards/user.guard';
+import UserNotFoundException from '../../modules/user/exceptions/user-not-found.exception';
+import PasswordConfirmationException from '../../modules/user/exceptions/password-confirmation.exception';
 
 @UseGuards(UserGuard)
 @ApiTags('user')
@@ -21,11 +23,11 @@ export class UserController {
   ): Promise<object> {
     const user = await this.userService.findById(req.user.id);
     if (!user) {
-      throw Error('user Not found');
+      throw new UserNotFoundException();
     }
     if (inputs.password) {
       if (inputs.password !== inputs.confirmPassword) {
-        throw new Error('password confirm not true');
+        throw new PasswordConfirmationException();
       } else {
         inputs.password = await bcrypt.hash(
           inputs.password,

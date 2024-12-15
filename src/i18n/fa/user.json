@@ -1,0 +1,10 @@
+{
+  "update": {
+    "success": "اطلاعات کاربر با موفقیت به روزرسانی شدند."
+  },
+  "exception" : {
+    "password_confirmation": "تایید رمز عبور با رمز عبور مطابقت ندارد.",
+    "user_not_found": "کاربر پیدا نشد.",
+    "password_incorrect": "رمز عبور نادرست است."
+  }
+}

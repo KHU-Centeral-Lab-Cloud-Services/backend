@@ -13,6 +13,11 @@ import slugify from 'slugify';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
 import { I18n, I18nContext } from 'nestjs-i18n';
+import PasswordIncorrectException from '../../modules/user/exceptions/password-incorrect.exception';
+import UserNotFoundException from '../../modules/user/exceptions/user-not-found.exception';
+import InvalidOtpException from '../../modules/auth/exceptions/invalid-otp-exception';
+import IncorrectOtpException from '../../modules/auth/exceptions/incorrect-otp-exception';
+import ExpireOtpException from '../../modules/auth/exceptions/expired-otp-exception';
 
 @ApiTags('auth')
 @Controller('auth')
@@ -52,10 +57,10 @@ export class AuthController {
             },
           };
         } else {
-          throw new Error('passwordIncorrect');
+          throw new PasswordIncorrectException();
         }
       } else {
-        throw new Error('UserNotFound');
+        throw new UserNotFoundException();
       }
     }
 
@@ -115,7 +120,7 @@ export class AuthController {
       token = null;
 
     if (!otp) {
-      throw new Error('Invalid Otp Exception');
+      throw new InvalidOtpException();
     }
 
     const deviceInfo = {
@@ -142,11 +147,11 @@ export class AuthController {
         token = await this.generateJWTToken(user, deviceInfo);
         await this.otpService.delete(otp.id);
       } else {
-        throw new Error('OTP is incorrect');
+        throw new IncorrectOtpException();
       }
     } else {
       await this.otpService.delete(otp.id);
-      throw new Error('OTP is expired');
+      throw new ExpireOtpException();
     }
 
     return {
