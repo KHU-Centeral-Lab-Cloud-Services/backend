@@ -8,9 +8,12 @@ import * as process from 'process';
 import { UserGuard } from '../../guards/user.guard';
 import UserNotFoundException from '../../modules/user/exceptions/user-not-found.exception';
 import PasswordConfirmationException from '../../modules/user/exceptions/password-confirmation.exception';
+import { Throttle } from '@nestjs/throttler';
+import ThrottlerConfig from '../../config/throttler.config';
 
 @UseGuards(UserGuard)
 @ApiTags('user')
+@Throttle(ThrottlerConfig.throttlers.public)
 @Controller('user')
 export class UserController {
   constructor(private readonly userService: UserService) {}

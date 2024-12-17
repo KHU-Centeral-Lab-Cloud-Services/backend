@@ -18,8 +18,11 @@ import UserNotFoundException from '../../modules/user/exceptions/user-not-found.
 import InvalidOtpException from '../../modules/auth/exceptions/invalid-otp-exception';
 import IncorrectOtpException from '../../modules/auth/exceptions/incorrect-otp-exception';
 import ExpireOtpException from '../../modules/auth/exceptions/expired-otp-exception';
+import { Throttle } from '@nestjs/throttler';
+import ThrottlerConfig from '../../config/throttler.config';
 
 @ApiTags('auth')
+@Throttle(ThrottlerConfig.throttlers.public)
 @Controller('auth')
 export class AuthController {
   constructor(

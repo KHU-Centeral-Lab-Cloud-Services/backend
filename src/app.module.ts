@@ -16,9 +16,17 @@ import { UserController } from './controllers/user/user.controller';
 import { RedisModule } from './modules/redis/redis.module';
 import { AuthUtilService } from './modules/auth/services/auth-util.service';
 import * as path from 'path';
+import { ThrottlerModule } from '@nestjs/throttler';
+import ThrottlerConfig from './config/throttler.config';
+import { ThrottlerStorageRedisService } from 'nestjs-throttler-storage-redis';
+import { RedisService } from './modules/redis/redis.service';
 
 @Module({
   imports: [
+    ThrottlerModule.forRoot({
+      throttlers: ThrottlerConfig.throttlers.default,
+      storage: new ThrottlerStorageRedisService(new RedisService().getClient()),
+    }),
     PrismaModule,
     MongooseModule.forRoot(process.env.MONGO_DB_URI),
     AuditLogModule,
