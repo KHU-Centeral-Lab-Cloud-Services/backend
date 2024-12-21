@@ -8,16 +8,19 @@ datasource db {
 }
 
 model User {
-  id        Int       @id @default(autoincrement())
-  firstName String?
-  lastName  String?
-  email     String    @unique
-  password  String?
-  type      String
-  devices   Device[]
-  createdAt DateTime  @default(now())
-  updatedAt DateTime? @updatedAt
-  deletedAt DateTime?
+  id          Int       @id @default(autoincrement())
+  firstName   String?
+  lastName    String?
+  email       String    @unique
+  password    String?
+  type        String
+  devices     Device[]
+  phoneNumber String?
+  nationalId  String?
+  createdAt   DateTime  @default(now())
+  updatedAt   DateTime? @updatedAt
+  deletedAt   DateTime?
+  profile     Profile?
 }
 
 model Otp {
@@ -45,4 +48,10 @@ model Device {
   createdAt    DateTime  @default(now())
   updatedAt    DateTime? @updatedAt
   deletedAt    DateTime?
+}
+
+model Profile {
+  id     Int  @id @default(autoincrement())
+  user   User @relation(fields: [userId], references: [id])
+  userId Int  @unique
 }

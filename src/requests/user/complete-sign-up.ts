@@ -10,12 +10,4 @@ export class CompleteSignUp {
   @ApiProperty()
   @IsString()
   confirmPassword: string;
-
-  @ApiProperty()
-  @IsString()
-  firstName: string;
-
-  @ApiProperty()
-  @IsString()
-  lastName: string;
 }
