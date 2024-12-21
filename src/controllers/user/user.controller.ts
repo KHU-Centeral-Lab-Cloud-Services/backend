@@ -10,6 +10,7 @@ import UserNotFoundException from '../../modules/user/exceptions/user-not-found.
 import PasswordConfirmationException from '../../modules/user/exceptions/password-confirmation.exception';
 import { Throttle } from '@nestjs/throttler';
 import ThrottlerConfig from '../../config/throttler.config';
+import { UpdateUserInfoDto } from '../../requests/user/update-user-info.dto';
 
 @UseGuards(UserGuard)
 @ApiTags('user')
@@ -40,6 +41,26 @@ export class UserController {
       }
     }
     const result = await this.userService.update(user.id, inputs);
+    delete result['password'];
+
+    return {
+      message: i18n.t('user.update.success'),
+      data: result,
+    };
+  }
+
+  @Put('update')
+  async update(
+    @Request() req,
+    @Body() inputs: UpdateUserInfoDto,
+    @I18n() i18n: I18nContext,
+  ): Promise<object> {
+    const user = await this.userService.findById(req.user.id);
+    if (!user) {
+      throw new UserNotFoundException();
+    }
+    const result = await this.userService.update(user.id, inputs);
+    delete result['password'];
 
     return {
       message: i18n.t('user.update.success'),
