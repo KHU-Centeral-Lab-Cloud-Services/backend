@@ -20,6 +20,7 @@ import { ThrottlerModule } from '@nestjs/throttler';
 import ThrottlerConfig from './config/throttler.config';
 import { ThrottlerStorageRedisService } from 'nestjs-throttler-storage-redis';
 import { RedisService } from './modules/redis/redis.service';
+import { EmailModule } from './modules/email/email.module';
 
 @Module({
   imports: [
@@ -42,6 +43,7 @@ import { RedisService } from './modules/redis/redis.service';
       },
     }),
     RedisModule,
+    EmailModule,
   ],
   controllers: [AppController, AuthController, UserController],
   providers: [AppService, ConfigService, AuthUtilService],

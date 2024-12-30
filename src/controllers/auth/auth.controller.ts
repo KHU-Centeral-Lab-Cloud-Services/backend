@@ -20,6 +20,11 @@ import IncorrectOtpException from '../../modules/auth/exceptions/incorrect-otp-e
 import ExpireOtpException from '../../modules/auth/exceptions/expired-otp-exception';
 import { Throttle } from '@nestjs/throttler';
 import ThrottlerConfig from '../../config/throttler.config';
+import { renderFile } from 'ejs';
+import { join } from 'path';
+import { EmailService } from '../../modules/email/services/email.service';
+
+
 
 @ApiTags('auth')
 @Throttle(ThrottlerConfig.throttlers.public)
@@ -30,6 +35,7 @@ export class AuthController {
     private readonly otpService: OtpService,
     private readonly deviceService: DeviceService,
     private readonly jwtService: JwtService,
+    private readonly emailService: EmailService,
   ) {}
 
   @Post('login')
@@ -100,8 +106,16 @@ export class AuthController {
       identifier: inputs.email,
     });
 
-    //TODO: send Email
-    const emailBody = `code: ${otp.code}`;
+    const emailBody = await renderFile(
+      join(global.__basedir, 'views', 'otp-code-email.view.ejs'), {
+        otp: otp.code,
+      },
+    );
+    await this.emailService.sendEmail(
+      inputs.email,
+      'otp code verification',
+      emailBody,
+    );
 
     return {
       message: i18n.t('auth.login.otp.success'),
