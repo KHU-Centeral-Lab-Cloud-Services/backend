@@ -5,7 +5,7 @@ import * as process from 'process';
 @Injectable()
 export class EmailService {
   private transporter = nodemailer.createTransport({
-    host: 'smtp.gmail.com', // e.g., smtp.gmail.com for Gmail
+    host: 'smtp.gmail.com',
     port: 587,
     secure: false, // true for 465, false for other ports
     auth: {

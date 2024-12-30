@@ -106,21 +106,6 @@ export class AuthController {
       identifier: inputs.email,
     });
 
-
-    //TODO: send Email
-
-    // const emailBody = await renderFile(
-    //   join(global.__basedir, 'views', 'otp.code.email.verification.ejs'),
-    //   {
-    //     firstName: user ? user.firstName : otp.identifier,
-    //     email: otp.identifier,
-    //     code: otp.code,
-    //     ipAddress: otp.payload['ipAddress'],
-    //     userAgent: otp.payload['userAgent'],
-    //     createdAt: otp.createdAt,
-    //     logo: ClinicConfig.logo,
-    //   },
-    // );
     const emailBody = await renderFile(
       join(global.__basedir, 'views', 'otp-code-email.view.ejs'), {
         otp: otp.code,
