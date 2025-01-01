@@ -1,4 +1,14 @@
-import { Body, Controller, Delete, Get, Param, Post, Query, Request } from '@nestjs/common';
+import {
+  Body,
+  Controller,
+  Delete,
+  Get,
+  Param,
+  Post,
+  Put,
+  Query,
+  Request,
+} from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ServiceService } from '../../modules/service/services/service.service';
 import { Throttle } from '@nestjs/throttler';
@@ -9,6 +19,7 @@ import { IndexServiceQueryDto } from '../../requests/service/index-service-query
 import QueryBuilder from '../../utils/query-builder';
 import { ServiceParamDto } from '../../requests/service/service-param.dto';
 import ServiceNotFoundException from '../../modules/service/exceptions/service-not-found.exception';
+import { UpdateServiceDto } from '../../requests/service/update-service.dto';
 
 @ApiTags('admin')
 @Throttle(ThrottlerConfig.throttlers.public)
@@ -96,6 +107,25 @@ export class ServiceAdminController {
     const result = await this.serviceService.delete(service.id);
     return {
       message: i18n.t('service.delete.success'),
+      data: result,
+    };
+  }
+
+  @Put('/:serviceId')
+  async update(
+    @Request() req,
+    @Param() params: ServiceParamDto,
+    @Body() inputs: UpdateServiceDto,
+    @I18n() i18n: I18nContext,
+  ): Promise<object> {
+    const service = await this.serviceService.findById(params.serviceId);
+    if (!service) {
+      throw new ServiceNotFoundException();
+    }
+    const result = await this.serviceService.update(service.id, inputs);
+
+    return {
+      message: i18n.t('service.update.success'),
       data: result,
     };
   }
