@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Post, Query, Request } from '@nestjs/common';
+import { Body, Controller, Get, Param, Post, Query, Request } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ServiceService } from '../../modules/service/services/service.service';
 import { Throttle } from '@nestjs/throttler';
@@ -7,7 +7,8 @@ import { I18n, I18nContext } from 'nestjs-i18n';
 import { CreateServiceDto } from '../../requests/service/create-service.dto';
 import { IndexServiceQueryDto } from '../../requests/service/index-service-query.dto';
 import QueryBuilder from '../../utils/query-builder';
-
+import { ServiceParamDto } from '../../requests/service/service-param.dto';
+import ServiceNotFoundException from '../../modules/service/exceptions/service-not-found.exception';
 
 @ApiTags('admin')
 @Throttle(ThrottlerConfig.throttlers.public)
@@ -63,6 +64,22 @@ export class ServiceAdminController {
     return {
       message: i18n.t('service.index.success'),
       data: result,
+    };
+  }
+
+  @Get('/:serviceId')
+  async show(
+    @Request() req,
+    @Param() params: ServiceParamDto,
+    @I18n() i18n: I18nContext,
+  ): Promise<object> {
+    const service = await this.serviceService.findById(params.serviceId);
+    if (!service) {
+      throw new ServiceNotFoundException();
+    }
+    return {
+      message: i18n.t('service.show.success'),
+      data: service,
     };
   }
 }
