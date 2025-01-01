@@ -1,4 +1,4 @@
-import { Body, Controller, Get, Param, Post, Query, Request } from '@nestjs/common';
+import { Body, Controller, Delete, Get, Param, Post, Query, Request } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ServiceService } from '../../modules/service/services/service.service';
 import { Throttle } from '@nestjs/throttler';
@@ -80,6 +80,23 @@ export class ServiceAdminController {
     return {
       message: i18n.t('service.show.success'),
       data: service,
+    };
+  }
+
+  @Delete('/:serviceId')
+  async delete(
+    @Request() req,
+    @Param() params: ServiceParamDto,
+    @I18n() i18n: I18nContext,
+  ): Promise<object> {
+    const service = await this.serviceService.findById(params.serviceId);
+    if (!service) {
+      throw new ServiceNotFoundException();
+    }
+    const result = await this.serviceService.delete(service.id);
+    return {
+      message: i18n.t('service.delete.success'),
+      data: result,
     };
   }
 }
