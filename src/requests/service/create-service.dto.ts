@@ -1,5 +1,6 @@
 import { ApiProperty } from '@nestjs/swagger';
 import { IsIn, IsNumber, IsString } from 'class-validator';
+import ServiceConfig from '../../config/service.config';
 
 export class CreateServiceDto {
   @ApiProperty()
@@ -7,21 +8,21 @@ export class CreateServiceDto {
   title: string;
 
   @ApiProperty()
-  @IsIn([1, 2, 4, 8, 12, 16, 32, 64], {
-    message: 'The ram should be one of the following values: 1, 2, 4, 8, 12, 16, 32, 64'
+  @IsIn(ServiceConfig.serviceConfiguration.ram, {
+    message: `The ram should be one of the following values: ${ServiceConfig.serviceConfiguration.ram}`
   })
   ram: number;
 
   @ApiProperty()
-  @IsIn([1, 2, 4, 6, 8], {
-    message: 'Cpu cores should be one of the following values: 1, 2, 4, 6, 8'
+  @IsIn(ServiceConfig.serviceConfiguration.cpuCore, {
+    message: `Cpu cores should be one of the following values: ${ServiceConfig.serviceConfiguration.cpuCore}`
   })
   cpuCore: number;
 
   @ApiProperty()
-  @IsIn([50, 100, 150, 200, 300, 500, 1000], {
+  @IsIn(ServiceConfig.serviceConfiguration.storage, {
     message:
-      'Storage must be one of the following values: 50, 100, 150, 200, 300, 500, 1000',
+      `Storage must be one of the following values: ${ServiceConfig.serviceConfiguration.storage}`,
   })
   storage: number;
 
