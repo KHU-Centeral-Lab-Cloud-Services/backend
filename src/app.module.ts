@@ -21,6 +21,9 @@ import ThrottlerConfig from './config/throttler.config';
 import { ThrottlerStorageRedisService } from 'nestjs-throttler-storage-redis';
 import { RedisService } from './modules/redis/redis.service';
 import { EmailModule } from './modules/email/email.module';
+import { ServiceAdminController } from './controllers/service/service.admin.controller';
+import { ServiceService } from './modules/service/services/service.service';
+import { ServiceModule } from './modules/service/service.module';
 
 @Module({
   imports: [
@@ -44,8 +47,9 @@ import { EmailModule } from './modules/email/email.module';
     }),
     RedisModule,
     EmailModule,
+    ServiceModule,
   ],
-  controllers: [AppController, AuthController, UserController],
-  providers: [AppService, ConfigService, AuthUtilService],
+  controllers: [AppController, AuthController, UserController, ServiceAdminController],
+  providers: [AppService, ConfigService, AuthUtilService, ServiceService],
 })
 export class AppModule {}
