@@ -24,6 +24,7 @@ import { EmailModule } from './modules/email/email.module';
 import { ServiceAdminController } from './controllers/service/service.admin.controller';
 import { ServiceService } from './modules/service/services/service.service';
 import { ServiceModule } from './modules/service/service.module';
+import { ServiceController } from './controllers/service/service.controller';
 
 @Module({
   imports: [
@@ -49,7 +50,7 @@ import { ServiceModule } from './modules/service/service.module';
     EmailModule,
     ServiceModule,
   ],
-  controllers: [AppController, AuthController, UserController, ServiceAdminController],
+  controllers: [AppController, AuthController, UserController, ServiceAdminController, ServiceController],
   providers: [AppService, ConfigService, AuthUtilService, ServiceService],
 })
 export class AppModule {}

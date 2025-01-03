@@ -8,6 +8,7 @@ import {
   Put,
   Query,
   Request,
+  UseGuards,
 } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { ServiceService } from '../../modules/service/services/service.service';
@@ -20,9 +21,11 @@ import QueryBuilder from '../../utils/query-builder';
 import { ServiceParamDto } from '../../requests/service/service-param.dto';
 import ServiceNotFoundException from '../../modules/service/exceptions/service-not-found.exception';
 import { UpdateServiceDto } from '../../requests/service/update-service.dto';
+import { UserGuard } from '../../guards/user.guard';
 
 @ApiTags('admin')
 @Throttle(ThrottlerConfig.throttlers.public)
+@UseGuards(UserGuard)
 @Controller('admin/service')
 export class ServiceAdminController {
   constructor(private readonly serviceService: ServiceService) {
