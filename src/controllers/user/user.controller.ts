@@ -1,4 +1,4 @@
-import { Body, Controller, Put, Request, UseGuards } from '@nestjs/common';
+import { Body, Controller, Put, Get, Request, UseGuards } from '@nestjs/common';
 import { ApiTags } from '@nestjs/swagger';
 import { UserService } from '../../modules/user/services/user.service';
 import { I18n, I18nContext } from 'nestjs-i18n';
@@ -65,6 +65,22 @@ export class UserController {
     return {
       message: i18n.t('user.update.success'),
       data: result,
+    };
+  }
+
+  @Get('')
+  async get(
+    @Request() req,
+    @I18n() i18n: I18nContext,
+  ): Promise<object> {
+    const user = await this.userService.findById(req?.user?.id);
+    if (!user) {
+      throw new UserNotFoundException();
+    }
+    delete user['password'];
+    return {
+      message: i18n.t('user.show.success'),
+      data: user,
     };
   }
 }
