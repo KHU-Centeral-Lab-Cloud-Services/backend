@@ -1,5 +1,5 @@
 import { ApiProperty } from '@nestjs/swagger';
-import { IsIn, IsNumber, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsNumber, IsString } from 'class-validator';
 import ServiceConfig from '../../config/service.config';
 
 export class CreateServiceDto {
@@ -33,4 +33,8 @@ export class CreateServiceDto {
   @ApiProperty()
   @IsNumber()
   price: number;
+
+  @ApiProperty()
+  @IsBoolean()
+  graphic: boolean;
 }

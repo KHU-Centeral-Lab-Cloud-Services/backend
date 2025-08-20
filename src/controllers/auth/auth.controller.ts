@@ -159,6 +159,9 @@ export class AuthController {
           user = await this.userService.create({
             email: inputs.identifier,
             type: UserTypeEnum.USER,
+            verifiedAt: inputs.identifier.includes('@khu.ac.ir')
+              ? new Date()
+              : null,
           });
         }
         token = await this.generateJWTToken(user, deviceInfo);
