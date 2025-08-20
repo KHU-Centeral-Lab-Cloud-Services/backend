@@ -25,6 +25,10 @@ import { ServiceAdminController } from './controllers/service/service.admin.cont
 import { ServiceService } from './modules/service/services/service.service';
 import { ServiceModule } from './modules/service/service.module';
 import { ServiceController } from './controllers/service/service.controller';
+import { PurchaseController } from './controllers/purchase/purchase.controller';
+import { PurchaseModule } from './modules/purchase/purchase.module';
+import { PaymentModule } from './modules/payment/payment.module';
+import { PaymentAdminController } from './controllers/payment/payment.admin.controller';
 
 @Module({
   imports: [
@@ -49,8 +53,10 @@ import { ServiceController } from './controllers/service/service.controller';
     RedisModule,
     EmailModule,
     ServiceModule,
+    PurchaseModule,
+    PaymentModule,
   ],
-  controllers: [AppController, AuthController, UserController, ServiceAdminController, ServiceController],
+  controllers: [AppController, AuthController, UserController, ServiceAdminController, ServiceController, PurchaseController, PaymentAdminController],
   providers: [AppService, ConfigService, AuthUtilService, ServiceService],
 })
 export class AppModule {}

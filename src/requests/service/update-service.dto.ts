@@ -1,5 +1,5 @@
 import { ApiPropertyOptional } from '@nestjs/swagger';
-import { IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
+import { IsBoolean, IsIn, IsNumber, IsOptional, IsString } from 'class-validator';
 import ServiceConfig from '../../config/service.config';
 
 export class UpdateServiceDto {
@@ -42,4 +42,9 @@ export class UpdateServiceDto {
   @IsOptional()
   @IsNumber()
   price?: number;
+
+  @ApiPropertyOptional()
+  @IsOptional()
+  @IsBoolean()
+  graphic?: boolean;
 }
