@@ -35,7 +35,7 @@ export class PaymentService extends BaseRepository<payment> {
       where: {
         deletedAt: null,
         itemType: itemType,
-        ItemId: itemId,
+        itemId: itemId,
       },
     });
   }

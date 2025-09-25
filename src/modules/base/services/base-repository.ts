@@ -1,5 +1,4 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
-import { AuditLogService } from '../../audit-log/services/audit-log.service';
 
 export class BaseRepository<T extends Object> {
   readonly table: string;
@@ -10,8 +9,6 @@ export class BaseRepository<T extends Object> {
   readonly updatedEvent: any;
   readonly deletedEvent: any;
 
-  protected auditLog = false;
-  protected auditLogService?: AuditLogService;
   protected eventEmitter?: EventEmitter2;
   protected client: any;
 
@@ -21,11 +18,9 @@ export class BaseRepository<T extends Object> {
 
   constructor(inputs: {
     eventEmitter?: EventEmitter2;
-    auditLogService?: AuditLogService;
     client: any;
   }) {
     this.eventEmitter = inputs.eventEmitter;
-    this.auditLogService = inputs.auditLogService;
     this.client = inputs.client;
   }
 
@@ -52,19 +47,6 @@ export class BaseRepository<T extends Object> {
       );
     }
 
-    if (this.auditLog) {
-      this.auditLogService
-        .create({
-          collection: `${this.table}Logs`,
-          data: {
-            action: 'create',
-            userId: options?.actionBy,
-            itemId: result.id,
-            snapshot: inputs,
-          },
-        })
-        .catch(() => {});
-    }
 
     return result;
   }
@@ -96,19 +78,6 @@ export class BaseRepository<T extends Object> {
       );
     }
 
-    if (this.auditLog) {
-      this.auditLogService
-        .create({
-          collection: `${this.table}Logs`,
-          data: {
-            action: 'update',
-            userId: options?.actionBy,
-            itemId: id,
-            snapshot: data,
-          },
-        })
-        .catch(() => {});
-    }
 
     return result;
   }
@@ -171,18 +140,6 @@ export class BaseRepository<T extends Object> {
       );
     }
 
-    if (this.auditLog) {
-      this.auditLogService
-        .create({
-          collection: `${this.table}Logs`,
-          data: {
-            action: 'delete',
-            userId: options?.actionBy,
-            itemId: id,
-          },
-        })
-        .catch(() => {});
-    }
 
     return result;
   }

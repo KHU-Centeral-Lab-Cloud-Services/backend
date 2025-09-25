@@ -90,9 +90,9 @@ model Purchase {
 model payment {
   id          Int       @id @default(autoincrement())
   itemType    String
-  ItemId      Int
-  user        User      @relation(fields: [userId], references: [id])
-  userId      Int
+  itemId      Int
+  user        User?     @relation(fields: [userId], references: [id])
+  userId      Int?
   status      String
   paymentCode Int?
   createdAt   DateTime  @default(now())

@@ -19,7 +19,7 @@ export class PaymentUtilService {
       itemId: itemId,
       status: PaymentStatusEnum.PENDING,
     });
-    const paymentUrl = `${PaymentConfig.baseUrl}/price`; //TODO: update later
+    const paymentUrl = `${PaymentConfig.baseUrl}`; //TODO: update later
     return {
       ...payment,
       paymentUrl,

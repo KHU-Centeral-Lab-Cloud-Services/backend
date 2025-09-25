@@ -26,7 +26,11 @@ export class PurchaseUtilService {
       userId: user.id,
     });
 
-    const payment = await this.paymentUtilService.createPayment(PaymentItemTypeEnum.PURCHASE, purchase.id, service.price);
+    const payment = await this.paymentUtilService.createPayment(
+      PaymentItemTypeEnum.PURCHASE,
+      purchase.id,
+      service.price,
+    );
 
     return {
       ...purchase,
