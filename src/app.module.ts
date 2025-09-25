@@ -4,7 +4,6 @@ import { AppService } from './app.service';
 import { PrismaModule } from './modules/prisma/prisma.module';
 import { MongooseModule } from '@nestjs/mongoose';
 import * as process from 'process';
-import { AuditLogModule } from './modules/audit-log/audit-log.module';
 import { AuthModule } from './modules/auth/auth.module';
 import { EventEmitterModule } from '@nestjs/event-emitter';
 import { AuthController } from './controllers/auth/auth.controller';
@@ -38,7 +37,6 @@ import { PaymentAdminController } from './controllers/payment/payment.admin.cont
     }),
     PrismaModule,
     MongooseModule.forRoot(process.env.MONGO_DB_URI),
-    AuditLogModule,
     AuthModule,
     EventEmitterModule.forRoot(),
     UserModule,

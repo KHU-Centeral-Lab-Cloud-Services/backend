@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../base/services/base-repository';
 import { payment } from '@prisma/client';
 import { PrismaService } from '../../prisma/prisma.service';
-import { AuditLogService } from '../../audit-log/services/audit-log.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 import { PaymentItemTypeEnum } from '../enums/payment-item-type-enum';
 
@@ -17,12 +16,10 @@ export class PaymentService extends BaseRepository<payment> {
 
   constructor(
     prismaService: PrismaService,
-    auditLogService: AuditLogService,
     eventEmitter: EventEmitter2,
   ) {
     super({
       client: prismaService.payment,
-      auditLogService: auditLogService,
       eventEmitter: eventEmitter,
     });
   }

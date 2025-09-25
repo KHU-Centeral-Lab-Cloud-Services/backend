@@ -2,7 +2,6 @@ import { Injectable } from '@nestjs/common';
 import { BaseRepository } from '../../base/services/base-repository';
 import { PrismaService } from '../../prisma/prisma.service';
 import { User } from '@prisma/client';
-import { AuditLogService } from '../../audit-log/services/audit-log.service';
 import { EventEmitter2 } from '@nestjs/event-emitter';
 
 export type UserType = User;
@@ -20,12 +19,10 @@ export class UserService extends BaseRepository<User> {
 
   constructor(
     prismaService: PrismaService,
-    auditLogService: AuditLogService,
     eventEmitter: EventEmitter2,
   ) {
     super({
       client: prismaService.user,
-      auditLogService: auditLogService,
       eventEmitter: eventEmitter,
     });
   }
