@@ -3,7 +3,7 @@ import {
   Controller,
   Get,
   Param,
-  Post,
+  Post, Put,
   Request,
   UseGuards,
 } from '@nestjs/common';
@@ -90,6 +90,7 @@ export class PurchaseController {
     };
   }
 
+  @Put('/pay')
   async payPurchase(
     @Request() req,
     @Param('purchaseId') purchaseId: number,

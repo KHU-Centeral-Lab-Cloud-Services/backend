@@ -1,3 +1,3 @@
 export default {
-  baseUrl: 'https://labs.khu.ac.ir',
+  baseUrl: 'https://lab.khu.ac.ir',
 };
