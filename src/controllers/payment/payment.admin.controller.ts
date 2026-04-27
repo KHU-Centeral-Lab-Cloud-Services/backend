@@ -2,15 +2,18 @@ import { Body, Controller, Get, Param, Patch, Query } from '@nestjs/common';
 import { PaymentService } from '../../modules/payment/payment/payment.service';
 import { I18n, I18nContext } from 'nestjs-i18n';
 import QueryBuilder from '../../utils/query-builder';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { IndexPaymentQueryDto } from '../../requests/payment/index-payment-query.dto';
 import { UpdatePaymentStatusDto } from '../../requests/payment/update-payment-status.dto';
 
 @ApiTags('admin')
 @Controller('admin/payment')
 export class PaymentAdminController {
-  constructor(private readonly paymentService: PaymentService) {}
+  constructor(private readonly paymentService: PaymentService) {
+  }
 
+  @ApiOperation({ summary: 'List all payments' })
+  @ApiResponse({ status: 200, description: 'List of payments' })
   @Get('/')
   async index(
     @Query() query: IndexPaymentQueryDto,
@@ -44,6 +47,9 @@ export class PaymentAdminController {
     };
   }
 
+  @ApiOperation({ summary: 'Show payment' })
+  @ApiResponse({ status: 200, description: 'Payment data' })
+  @ApiResponse({ status: 404, description: 'Payment not found' })
   @Get('/:id')
   async show(
     @Param('id') id: number,
@@ -57,6 +63,9 @@ export class PaymentAdminController {
     };
   }
 
+  @ApiOperation({ summary: 'Update payment status' })
+  @ApiResponse({ status: 200, description: 'update payment status' })
+  @ApiResponse({ status: 404, description: 'Payment not found' })
   @Patch('/:id/status')
   async updateStatus(
     @Param('id') id: number,

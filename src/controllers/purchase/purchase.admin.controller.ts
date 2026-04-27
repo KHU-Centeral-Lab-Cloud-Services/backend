@@ -3,7 +3,7 @@ import { PurchaseService } from '../../modules/purchase/services/purchase.servic
 import { PaymentService } from '../../modules/payment/payment/payment.service';
 import { I18n, I18nContext } from 'nestjs-i18n';
 import QueryBuilder from '../../utils/query-builder';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import {
   IndexPurchaseQueryDto,
   PurchaseStatusEnum,
@@ -17,8 +17,11 @@ export class PurchaseAdminController {
   constructor(
     private readonly purchaseService: PurchaseService,
     private readonly paymentService: PaymentService,
-  ) {}
+  ) {
+  }
 
+  @ApiOperation({ summary: 'List all purchases' })
+  @ApiResponse({ status: 200, description: 'List of all purchases' })
   @Get('/')
   async index(
     @Query() query: IndexPurchaseQueryDto,
@@ -65,6 +68,9 @@ export class PurchaseAdminController {
     };
   }
 
+  @ApiOperation({ summary: 'Show a purchase' })
+  @ApiResponse({ status: 200, description: 'Purchase data' })
+  @ApiResponse({ status: 404, description: 'Purchase not found' })
   @Get('/:id')
   async show(
     @Param('id') id: number,
@@ -86,6 +92,8 @@ export class PurchaseAdminController {
     };
   }
 
+  @ApiOperation({summary: 'Update purchase status' })
+  @ApiResponse({ status: 200, description: 'Update purchase status' })
   @Patch('/:id/status')
   async updateStatus(
     @Param('id') id: number,

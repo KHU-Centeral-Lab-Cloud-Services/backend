@@ -1,4 +1,4 @@
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { Body, Controller, Post, Request } from '@nestjs/common';
 import { RegisterDto } from '../../requests/auth/register.dto';
 import { UserService } from '../../modules/user/services/user.service';
@@ -25,7 +25,6 @@ import { join } from 'path';
 import { EmailService } from '../../modules/email/services/email.service';
 
 
-
 @ApiTags('auth')
 @Throttle(ThrottlerConfig.throttlers.public)
 @Controller('auth')
@@ -36,8 +35,11 @@ export class AuthController {
     private readonly deviceService: DeviceService,
     private readonly jwtService: JwtService,
     private readonly emailService: EmailService,
-  ) {}
+  ) {
+  }
 
+  @ApiOperation({ summary: 'Login' })
+  @ApiResponse({ status: 200, description: 'Login' })
   @Post('login')
   async login(
     @Request() req: any,
@@ -126,6 +128,8 @@ export class AuthController {
   }
 
   @Post('verify')
+  @ApiOperation({ summary: 'Verify OTP code' })
+  @ApiResponse({ status: 200, description: 'token' })
   async verify(
     @Request() req: any,
     @Body() inputs: VerifyDto,

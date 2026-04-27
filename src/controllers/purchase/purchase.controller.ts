@@ -18,6 +18,7 @@ import { PurchaseUtilService } from '../../modules/purchase/services/purchase-ut
 import { PaymentService } from '../../modules/payment/payment/payment.service';
 import { PaymentItemTypeEnum } from '../../modules/payment/enums/payment-item-type-enum';
 import { PaymentStatusEnum } from '../../modules/payment/enums/payment-status-enum';
+import { ApiOperation, ApiResponse } from '@nestjs/swagger';
 
 @UseGuards(UseGuards)
 @Controller('purchase')
@@ -28,8 +29,13 @@ export class PurchaseController {
     private readonly userService: UserService,
     private readonly purchaseUtilService: PurchaseUtilService,
     private readonly paymentService: PaymentService,
-  ) {}
+  ) {
+  }
 
+  @ApiOperation({ summary: 'Purchase' })
+  @ApiResponse({ status: 200, description: 'Purchase' })
+  @ApiResponse({ status: 404, description: 'Service not found' })
+  @ApiResponse({ status: 404, description: 'User not found' })
   @Post('')
   async purchase(
     @Request() req,
@@ -53,6 +59,8 @@ export class PurchaseController {
     };
   }
 
+  @ApiOperation({ summary: 'List user purchases' })
+  @ApiResponse({ status: 200, description: 'list of user purchases' })
   @Get('')
   async index(@Request() req, @I18n() i18n: I18nContext): Promise<object> {
     const user = await this.userService.findById(req?.user?.id);
@@ -68,6 +76,9 @@ export class PurchaseController {
     };
   }
 
+  @ApiOperation({ summary: 'Show a purchase' })
+  @ApiResponse({ status: 200, description: 'Purchase data' })
+  @ApiResponse({ status: 404, description: 'Purchase not found' })
   @Get(':id')
   async show(
     @Request() req,
@@ -90,6 +101,12 @@ export class PurchaseController {
     };
   }
 
+  @ApiOperation({ summary: 'Pay for a purchase' })
+  @ApiResponse({
+    status: 200,
+    description: 'Pay for a purchase, returning a purchase',
+  })
+  @ApiResponse({ status: 404, description: 'Purchase not found' })
   @Put('/pay')
   async payPurchase(
     @Request() req,

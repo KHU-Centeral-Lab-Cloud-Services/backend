@@ -1,5 +1,5 @@
 import { Body, Controller, Put, Get, Request, UseGuards } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { UserService } from '../../modules/user/services/user.service';
 import { I18n, I18nContext } from 'nestjs-i18n';
 import { CompleteSignUp } from '../../requests/user/complete-sign-up';
@@ -17,8 +17,15 @@ import { UpdateUserInfoDto } from '../../requests/user/update-user-info.dto';
 @Throttle(ThrottlerConfig.throttlers.public)
 @Controller('user')
 export class UserController {
-  constructor(private readonly userService: UserService) {}
+  constructor(private readonly userService: UserService) {
+  }
 
+  @ApiOperation({ summary: 'complete user signup & set password.' })
+  @ApiResponse({
+    status: 200,
+    description: 'Successfully completed user signup',
+  })
+  @ApiResponse({ status: 404, description: 'User not found' })
   @Put('complete-signUp')
   async completeSignUp(
     @Request() req,
@@ -49,6 +56,9 @@ export class UserController {
     };
   }
 
+  @ApiOperation({ summary: 'Update user' })
+  @ApiResponse({ status: 200, description: 'Successfully updated user signup' })
+  @ApiResponse({ status: 404, description: 'User not found' })
   @Put('update')
   async update(
     @Request() req,
@@ -68,6 +78,9 @@ export class UserController {
     };
   }
 
+  @ApiOperation({ summary: 'Get current user' })
+  @ApiResponse({ status: 200, description: 'Get current user' })
+  @ApiResponse({ status: 404, description: 'User not found' })
   @Get('')
   async get(
     @Request() req,

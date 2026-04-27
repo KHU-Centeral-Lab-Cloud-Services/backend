@@ -10,7 +10,7 @@ import {
   Request,
   UseGuards,
 } from '@nestjs/common';
-import { ApiTags } from '@nestjs/swagger';
+import { ApiOperation, ApiResponse, ApiTags } from '@nestjs/swagger';
 import { ServiceService } from '../../modules/service/services/service.service';
 import { Throttle } from '@nestjs/throttler';
 import ThrottlerConfig from '../../config/throttler.config';
@@ -31,6 +31,8 @@ export class ServiceAdminController {
   constructor(private readonly serviceService: ServiceService) {
   }
 
+  @ApiOperation({ summary: 'Create a new service' })
+  @ApiResponse({ status: 200, description: 'Create a new service' })
   @Post('/')
   async create(
     @Request() req,
@@ -47,6 +49,8 @@ export class ServiceAdminController {
     };
   }
 
+  @ApiOperation({ summary: 'List all services' })
+  @ApiResponse({ status: 200, description: 'List all services' })
   @Get('/')
   async index(
     @Request() req,
@@ -81,6 +85,9 @@ export class ServiceAdminController {
     };
   }
 
+  @ApiOperation({ summary: 'Show a service by id' })
+  @ApiResponse({ status: 200, description: 'Show a service' })
+  @ApiResponse({ status: 404, description: 'Service not found' })
   @Get('/:serviceId')
   async show(
     @Request() req,
@@ -97,6 +104,9 @@ export class ServiceAdminController {
     };
   }
 
+  @ApiOperation({ summary: 'Delete service by id' })
+  @ApiResponse({ status: 200, description: 'Delete a service' })
+  @ApiResponse({ status: 404, description: 'Service not found' })
   @Delete('/:serviceId')
   async delete(
     @Request() req,
@@ -114,6 +124,9 @@ export class ServiceAdminController {
     };
   }
 
+  @ApiOperation({ summary: 'Update service by id' })
+  @ApiResponse({ status: 200, description: 'Update a service' })
+  @ApiResponse({ status: 404, description: 'Service not found' })
   @Put('/:serviceId')
   async update(
     @Request() req,
