@@ -26,6 +26,7 @@ import { PurchaseController } from './controllers/purchase/purchase.controller';
 import { PurchaseModule } from './modules/purchase/purchase.module';
 import { PaymentModule } from './modules/payment/payment.module';
 import { PaymentAdminController } from './controllers/payment/payment.admin.controller';
+import { MessageModule } from './modules/messages/message.module';
 
 @Module({
   imports: [
@@ -50,6 +51,7 @@ import { PaymentAdminController } from './controllers/payment/payment.admin.cont
     ServiceModule,
     PurchaseModule,
     PaymentModule,
+    MessageModule,
   ],
   controllers: [AppController, AuthController, UserController, ServiceAdminController, ServiceController, PurchaseController, PaymentAdminController],
   providers: [AppService, ConfigService, AuthUtilService, ServiceService],
