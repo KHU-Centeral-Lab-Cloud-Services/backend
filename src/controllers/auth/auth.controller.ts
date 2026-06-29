@@ -188,42 +188,16 @@ export class AuthController {
 
   async generateJWTToken(
     user: any,
-    deviceInfo: {
-      model: string;
-      platform: DevicePlatformEnum;
-      version: string;
-      os: string;
-      manufacturer: string;
-    },
   ) {
     const uuid = slugify(
-      `${user.id}_${deviceInfo.model}_${deviceInfo.platform}`,
+      `${user.id}`,
       '_',
     );
 
     let device = await this.deviceService.findWithUUID(uuid);
 
-    if (!device) {
-      device = await this.deviceService.create({
-        userId: user.id,
-        uuid: uuid,
-        model: deviceInfo.model,
-        platform: deviceInfo.platform,
-        version: deviceInfo.version,
-        os: deviceInfo.os,
-        manufacturer: deviceInfo.manufacturer,
-        lastLoginAt: new Date(),
-      });
-    } else {
-      device = await this.deviceService.update(device.id, {
-        lastLoginAt: new Date(),
-        deletedAt: null,
-      });
-    }
-
     return this.jwtService.sign({
       userId: user.id,
-      deviceId: device.id,
     });
   }
 }
