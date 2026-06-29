@@ -59,7 +59,7 @@ export class AuthController {
     if (inputs.password) {
       if (user && user.password) {
         if (await bcrypt.compare(inputs.password, user.password)) {
-          const token = await this.generateJWTToken(user, deviceInfo);
+          const token = await this.generateJWTToken(user);
 
           return {
             message: i18n.t('auth.login.password.success'),
@@ -168,7 +168,7 @@ export class AuthController {
               : null,
           });
         }
-        token = await this.generateJWTToken(user, deviceInfo);
+        token = await this.generateJWTToken(user);
         await this.otpService.delete(otp.id);
       } else {
         throw new IncorrectOtpException();
