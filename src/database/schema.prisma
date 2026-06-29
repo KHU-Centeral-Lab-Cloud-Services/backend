@@ -8,23 +8,294 @@ datasource db {
 }
 
 model User {
-  id          Int        @id @default(autoincrement())
-  firstName   String?
-  lastName    String?
-  email       String     @unique
-  password    String?
-  type        String
-  devices     Device[]
-  phoneNumber String?
-  nationalId  String?
-  verifiedAt  DateTime?
-  purchases   Purchase[]
-  createdAt   DateTime   @default(now())
-  updatedAt   DateTime?  @updatedAt
-  deletedAt   DateTime?
-  profile     Profile?
-  payment     payment[]
-  messages    Message[]
+  id           BigInt    @id @default(autoincrement())
+  password     String    @db.VarChar(128)
+  lastLogin    DateTime? @map("last_login") @db.DateTime(6)
+  isSuperuser  Boolean   @map("is_superuser")
+  username     String?   @db.VarChar(150)
+  firstName    String    @map("first_name") @db.VarChar(150)
+  lastName     String    @map("last_name") @db.VarChar(150)
+  email        String    @db.VarChar(254)
+  isStaff      Boolean   @map("is_staff")
+  isActive     Boolean   @map("is_active")
+  dateJoined   DateTime  @map("date_joined") @db.DateTime(6)
+  nationalCode String    @unique @map("national_code") @db.VarChar(10)
+  phoneNumber  String    @unique @map("phone_number") @db.VarChar(13)
+  verifiedAt   DateTime? @db.DateTime(6)
+
+  groups             CustomUserGroup[]
+  userPermissions    CustomUserUserPermission[]
+  customerProfile    CustomerProfile?
+  labExpertProfile   LabExpertProfile?
+  serviceRequestLogs ServiceRequestLog[]
+  payments           payment[]
+  messages           Message[]
+  purchases          Purchase[]
+  adminLogs          DjangoAdminLog[]
+
+  @@map("accounts_customuser")
+}
+
+model CustomUserGroup {
+  id           BigInt    @id @default(autoincrement())
+  customuserId BigInt    @map("customuser_id")
+  groupId      Int       @map("group_id")
+  user         User      @relation(fields: [customuserId], references: [id])
+  group        AuthGroup @relation(fields: [groupId], references: [id])
+
+  @@unique([customuserId, groupId])
+  @@map("accounts_customuser_groups")
+}
+
+model CustomUserUserPermission {
+  id           BigInt         @id @default(autoincrement())
+  customuserId BigInt         @map("customuser_id")
+  permissionId Int            @map("permission_id")
+  user         User           @relation(fields: [customuserId], references: [id])
+  permission   AuthPermission @relation(fields: [permissionId], references: [id])
+
+  @@unique([customuserId, permissionId])
+  @@map("accounts_customuser_user_permissions")
+}
+
+model AuthGroup {
+  id          Int                   @id @default(autoincrement())
+  name        String                @unique @db.VarChar(150)
+  permissions AuthGroupPermission[]
+  users       CustomUserGroup[]
+
+  @@map("auth_group")
+}
+
+model AuthGroupPermission {
+  id           BigInt         @id @default(autoincrement())
+  groupId      Int            @map("group_id")
+  permissionId Int            @map("permission_id")
+  group        AuthGroup      @relation(fields: [groupId], references: [id])
+  permission   AuthPermission @relation(fields: [permissionId], references: [id])
+
+  @@unique([groupId, permissionId])
+  @@map("auth_group_permissions")
+}
+
+model AuthPermission {
+  id            Int                        @id @default(autoincrement())
+  name          String                     @db.VarChar(255)
+  contentTypeId Int                        @map("content_type_id")
+  codename      String                     @db.VarChar(100)
+  contentType   DjangoContentType          @relation(fields: [contentTypeId], references: [id])
+  groups        AuthGroupPermission[]
+  users         CustomUserUserPermission[]
+
+  @@unique([contentTypeId, codename])
+  @@map("auth_permission")
+}
+
+model CustomerProfile {
+  id              BigInt           @id @default(autoincrement())
+  customerType    String           @map("customer_type") @db.VarChar(20)
+  externalType    String?          @map("external_type") @db.VarChar(20)
+  uniName         String?          @map("uni_name") @db.VarChar(255)
+  organName       String?          @map("organ_name") @db.VarChar(255)
+  organNationalId String?          @map("organ_national_id") @db.VarChar(11)
+  studentId       String?          @unique @map("student_id") @db.VarChar(10)
+  userId          BigInt           @unique @map("user_id")
+  user            User             @relation(fields: [userId], references: [id])
+  serviceRequests ServiceRequest[]
+  wallet          Wallet?
+
+  @@map("dashboard_customerprofile")
+}
+
+model Lab {
+  id         BigInt             @id @default(autoincrement())
+  name       String             @db.VarChar(255)
+  services   DashboardService[]
+  labExperts LabExpertProfile[]
+
+  @@map("dashboard_lab")
+}
+
+model LabExpertProfile {
+  id               BigInt           @id @default(autoincrement())
+  labId            BigInt           @map("lab_id")
+  userId           BigInt           @unique @map("user_id")
+  lab              Lab              @relation(fields: [labId], references: [id])
+  user             User             @relation(fields: [userId], references: [id])
+  operatedRequests ServiceRequest[] @relation("ServiceRequestOperator")
+  reviewedRequests ServiceRequest[] @relation("ServiceRequestReviewer")
+
+  @@map("dashboard_labexpertprofile")
+}
+
+model DashboardService {
+  id          BigInt           @id @default(autoincrement())
+  description String?          @db.LongText
+  name        String           @db.VarChar(255)
+  isDeleted   Boolean          @map("is_deleted")
+  createdAt   DateTime         @map("created_at") @db.DateTime(6)
+  labId       BigInt           @map("lab_id")
+  lab         Lab              @relation(fields: [labId], references: [id])
+  devices     ServiceDevice[]
+  prices      ServicePrice[]
+  requests    ServiceRequest[]
+
+  @@map("dashboard_service")
+}
+
+model ServiceDevice {
+  id        BigInt           @id @default(autoincrement())
+  createdAt DateTime         @map("created_at") @db.DateTime(6)
+  serviceId BigInt           @map("service_id")
+  service   DashboardService @relation(fields: [serviceId], references: [id])
+
+  @@map("dashboard_servicedevice")
+}
+
+model ServicePrice {
+  id              BigInt           @id @default(autoincrement())
+  basePrice       Decimal          @map("base_price") @db.Decimal(15, 0)
+  measurementUnit String           @map("measurement_unit") @db.VarChar(20)
+  serviceId       BigInt           @map("service_id")
+  service         DashboardService @relation(fields: [serviceId], references: [id])
+
+  @@map("dashboard_serviceprice")
+}
+
+model ServiceRequest {
+  id                     BigInt                      @id @default(autoincrement())
+  formCode               String                      @map("form_code") @db.VarChar(20)
+  payload                Json
+  status                 String                      @db.VarChar(24)
+  durationOfExperiment   Decimal?                    @map("duration_of_experiment") @db.Decimal(4, 2)
+  sampleCount            Int?                        @map("sample_count")
+  discount               Decimal?                    @db.Decimal(15, 0)
+  baseCost               Decimal                     @map("base_cost") @db.Decimal(15, 0)
+  additionalCost         Decimal?                    @map("additional_cost") @db.Decimal(15, 0)
+  finalCost              Decimal?                    @map("final_cost") @db.Decimal(15, 0)
+  createdAt              DateTime                    @map("created_at") @db.DateTime(6)
+  operatorId             BigInt?                     @map("operator_id")
+  requesterId            BigInt                      @map("requester_id")
+  reviewerId             BigInt?                     @map("reviewer_id")
+  serviceId              BigInt                      @map("service_id")
+  operator               LabExpertProfile?           @relation("ServiceRequestOperator", fields: [operatorId], references: [id])
+  requester              CustomerProfile             @relation(fields: [requesterId], references: [id])
+  reviewer               LabExpertProfile?           @relation("ServiceRequestReviewer", fields: [reviewerId], references: [id])
+  service                DashboardService            @relation(fields: [serviceId], references: [id])
+  order                  Order?
+  attachments            ServiceRequestAttachment[]
+  logs                   ServiceRequestLog[]
+
+  @@map("dashboard_servicerequest")
+}
+
+model ServiceRequestAttachment {
+  id               BigInt         @id @default(autoincrement())
+  description      String?        @db.LongText
+  file             String?        @db.VarChar(100)
+  uploadedAt       DateTime       @map("uploaded_at") @db.DateTime(6)
+  serviceRequestId BigInt         @map("service_request_id")
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id])
+
+  @@map("dashboard_servicerequestattachment")
+}
+
+model ServiceRequestLog {
+  id               BigInt         @id @default(autoincrement())
+  description      String?        @db.LongText
+  fromStatus       String         @map("from_status") @db.VarChar(24)
+  toStatus         String         @map("to_status") @db.VarChar(24)
+  loggedAt         DateTime       @map("logged_at") @db.DateTime(6)
+  creatorId        BigInt         @map("creator_id")
+  serviceRequestId BigInt         @map("service_request_id")
+  creator          User           @relation(fields: [creatorId], references: [id])
+  serviceRequest   ServiceRequest @relation(fields: [serviceRequestId], references: [id])
+
+  @@map("dashboard_servicerequestlog")
+}
+
+model Order {
+  id                 BigInt              @id @default(autoincrement())
+  createdAt          DateTime            @map("created_at") @db.DateTime(6)
+  updatedAt          DateTime            @map("updated_at") @db.DateTime(6)
+  totalAmount        Decimal             @map("total_amount") @db.Decimal(15, 0)
+  paidAmount         Decimal             @map("paid_amount") @db.Decimal(15, 0)
+  isPaid             Boolean             @map("is_paid")
+  serviceRequestId   BigInt              @unique @map("service_request_id")
+  serviceRequest     ServiceRequest      @relation(fields: [serviceRequestId], references: [id])
+  walletTransactions WalletTransaction[]
+
+  @@map("dashboard_order")
+}
+
+model Wallet {
+  id                BigInt              @id @default(autoincrement())
+  createdAt         DateTime            @map("created_at") @db.DateTime(6)
+  updatedAt         DateTime            @map("updated_at") @db.DateTime(6)
+  balance           Decimal             @db.Decimal(15, 0)
+  customerProfileId BigInt              @unique @map("customer_profile_id")
+  customerProfile   CustomerProfile     @relation(fields: [customerProfileId], references: [id])
+  transactions      WalletTransaction[]
+
+  @@map("dashboard_wallet")
+}
+
+model WalletTransaction {
+  id                  BigInt   @id @default(autoincrement())
+  amount              Decimal  @db.Decimal(15, 0)
+  transactionType     String   @map("transaction_type") @db.VarChar(20)
+  paymentTrackingCode String?  @map("payment_tracking_code") @db.VarChar(10)
+  createdAt           DateTime @map("created_at") @db.DateTime(6)
+  orderId             BigInt?  @map("order_id")
+  walletId            BigInt   @map("wallet_id")
+  order               Order?   @relation(fields: [orderId], references: [id])
+  wallet              Wallet   @relation(fields: [walletId], references: [id])
+
+  @@map("dashboard_wallettransaction")
+}
+
+model DjangoAdminLog {
+  id              Int                @id @default(autoincrement())
+  actionTime      DateTime           @map("action_time") @db.DateTime(6)
+  objectId        String?            @map("object_id") @db.LongText
+  objectRepr      String             @map("object_repr") @db.VarChar(200)
+  actionFlag      Int                @map("action_flag") @db.UnsignedSmallInt
+  changeMessage   String             @map("change_message") @db.LongText
+  contentTypeId   Int?               @map("content_type_id")
+  userId          BigInt             @map("user_id")
+  contentType     DjangoContentType? @relation(fields: [contentTypeId], references: [id])
+  user            User               @relation(fields: [userId], references: [id])
+
+  @@map("django_admin_log")
+}
+
+model DjangoContentType {
+  id          Int              @id @default(autoincrement())
+  appLabel    String           @map("app_label") @db.VarChar(100)
+  model       String           @db.VarChar(100)
+  permissions AuthPermission[]
+  adminLogs   DjangoAdminLog[]
+
+  @@unique([appLabel, model])
+  @@map("django_content_type")
+}
+
+model DjangoMigration {
+  id      BigInt   @id @default(autoincrement())
+  app     String   @db.VarChar(255)
+  name    String   @db.VarChar(255)
+  applied DateTime @db.DateTime(6)
+
+  @@map("django_migrations")
+}
+
+model DjangoSession {
+  sessionKey  String   @id @map("session_key") @db.VarChar(40)
+  sessionData String   @map("session_data") @db.LongText
+  expireDate  DateTime @map("expire_date") @db.DateTime(6)
+
+  @@index([expireDate])
+  @@map("django_session")
 }
 
 model Otp {
@@ -32,85 +303,73 @@ model Otp {
   identifier String    @db.VarChar(255)
   code       Int
   secret     String    @db.VarChar(255)
-  payload    Json?     @db.Json()
-  createdAt  DateTime  @default(now())
-  updatedAt  DateTime? @updatedAt
-  deletedAt  DateTime?
+  payload    String?   @db.LongText
+  createdAt  DateTime  @db.DateTime(6)
+  updatedAt  DateTime? @db.DateTime(6)
+  deletedAt  DateTime? @db.DateTime(6)
+
+  @@map("otp")
 }
 
-model Device {
-  id           Int       @id @default(autoincrement())
-  user         User      @relation(fields: [userId], references: [id])
-  userId       Int
-  uuid         String    @unique()
-  model        String?   @db.VarChar(150)
-  platform     String?   @db.VarChar(150)
-  version      String?   @db.VarChar(150)
-  os           String?   @db.VarChar(150)
-  manufacturer String?   @db.VarChar(150)
-  lastLoginAt  DateTime?
-  createdAt    DateTime  @default(now())
-  updatedAt    DateTime? @updatedAt
-  deletedAt    DateTime?
-}
+model payment {
+  id          Int       @id @default(autoincrement())
+  status      String    @db.VarChar(255)
+  createdAt   DateTime  @db.DateTime(6)
+  updatedAt   DateTime? @db.DateTime(6)
+  deletedAt   DateTime? @db.DateTime(6)
+  itemType    String    @db.VarChar(255)
+  paymentCode String?   @db.VarChar(10)
+  itemId      Int
+  userId      BigInt?
+  user        User?     @relation(fields: [userId], references: [id])
 
-model Profile {
-  id     Int  @id @default(autoincrement())
-  user   User @relation(fields: [userId], references: [id])
-  userId Int  @unique
+  @@map("payment")
 }
 
 model Service {
   id        Int        @id @default(autoincrement())
   title     String     @db.VarChar(30)
   ram       Int
-  cpuCore   Int
+  cpuCode   Int
   storage   Int
   duration  Int
   price     Int
-  graphic   Boolean    @default(false)
+  graphic   Boolean
+  createdAt DateTime   @db.DateTime(6)
+  updatedAt DateTime?  @db.DateTime(6)
+  deletedAt DateTime?  @db.DateTime(6)
   purchases Purchase[]
-  createdAt DateTime   @default(now())
-  updatedAt DateTime?  @updatedAt
-  deletedAt DateTime?
+
+  @@map("vm")
 }
 
 model Purchase {
   id        Int       @id @default(autoincrement())
-  service   Service   @relation(fields: [serviceId], references: [id])
-  serviceId Int
+  paidAt    DateTime? @db.DateTime(6)
+  createdAt DateTime  @db.DateTime(6)
+  updatedAt DateTime? @db.DateTime(6)
+  deletedAt DateTime? @db.DateTime(6)
+  paymentId Int
+  status    String    @db.VarChar(255)
+  userId    BigInt
+  vmId      Int
   user      User      @relation(fields: [userId], references: [id])
-  userId    Int
-  paymentId Int?
-  paidAt    DateTime?
-  status    String    @default("pending")
-  createdAt DateTime  @default(now())
-  updatedAt DateTime? @updatedAt
-  deletedAt DateTime?
-}
+  service   Service   @relation(fields: [vmId], references: [id])
 
-model payment {
-  id          Int       @id @default(autoincrement())
-  itemType    String
-  itemId      Int
-  user        User?     @relation(fields: [userId], references: [id])
-  userId      Int?
-  status      String
-  paymentCode Int?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime? @updatedAt
-  deletedAt   DateTime?
+  @@map("vm_request")
 }
 
 model Message {
-  id          Int         @id @default(autoincrement())
-  user        User        @relation(fields: [userId], references: [id])
-  userId      Int
-  purchaseId  Int?
-  title       String      @db.VarChar(100)
-  text        String      @db.Text()
-  readAt      DateTime?
-  createdAt   DateTime  @default(now())
-  updatedAt   DateTime? @updatedAt
-  deletedAt   DateTime?
+  id         Int       @id @default(autoincrement())
+  purchaseId Int?
+  title      String    @db.VarChar(100)
+  text       String    @db.LongText
+  readAt     DateTime? @db.DateTime(6)
+  createdAt  DateTime  @db.DateTime(6)
+  updatedAt  DateTime? @db.DateTime(6)
+  deletedAt  DateTime? @db.DateTime(6)
+  userId     BigInt
+  user       User      @relation(fields: [userId], references: [id])
+
+  @@map("message")
 }
