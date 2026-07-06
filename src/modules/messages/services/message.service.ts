@@ -20,7 +20,7 @@ export class MessageService extends BaseRepository<Message> {
     });
   }
 
-  async findByUserId(userId: number) {
+  async findByUserId(userId: bigint) {
     return this.client.findMany({
       where: {
         userId: userId,
@@ -29,7 +29,7 @@ export class MessageService extends BaseRepository<Message> {
     });
   }
 
-  async findByIdAndUserId(id: number, userId: number) {
+  async findByIdAndUserId(id: number, userId: bigint) {
     return this.client.findMany({
       where: {
         userId: userId,

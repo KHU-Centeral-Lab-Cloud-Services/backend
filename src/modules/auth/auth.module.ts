@@ -3,7 +3,6 @@ import { ConfigModule } from '@nestjs/config';
 import configuration from '../../config/configuration';
 import { UserModule } from '../user/user.module';
 import { OtpService } from './services/otp.service';
-import { DeviceService } from './services/device.service';
 
 @Module({
   imports: [
@@ -12,7 +11,7 @@ import { DeviceService } from './services/device.service';
     }),
     forwardRef(() => UserModule),
   ],
-  providers: [OtpService, DeviceService],
-  exports: [OtpService, DeviceService],
+  providers: [OtpService],
+  exports: [OtpService],
 })
 export class AuthModule {}

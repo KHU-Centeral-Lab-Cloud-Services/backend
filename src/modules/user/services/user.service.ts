@@ -32,7 +32,6 @@ export class UserService extends BaseRepository<User> {
       where: {
         AND: {
           email: email,
-          deletedAt: null,
         },
       },
     });

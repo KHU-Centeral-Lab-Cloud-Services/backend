@@ -23,7 +23,7 @@ export class PurchaseService extends BaseRepository<Purchase> {
     });
   }
 
-  async findUserPurchases(userId: number) {
+  async findUserPurchases(userId: bigint) {
     return this.client.findMany({
       where: {
         deletedAt: null,

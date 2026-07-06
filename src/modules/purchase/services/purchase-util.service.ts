@@ -17,8 +17,8 @@ export class PurchaseUtilService {
   ) {
   }
 
-  async purchase(serviceId: number, userId: number) {
-    const user = await this.userService.findById(userId);
+  async purchase(serviceId: number, userId: bigint) {
+    const user = await this.userService.findById(Number(userId));
     const service = await this.serviceService.findById(serviceId);
 
     const purchase = await this.purchaseService.create({

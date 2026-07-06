@@ -42,7 +42,7 @@ import { MessageModule } from './modules/messages/message.module';
     I18nModule.forRoot({
       fallbackLanguage: 'fa',
       loaderOptions: {
-        path: path.join(__dirname, '/i18n/'),
+        path: path.join(__dirname, '../i18n/'),
         watch: true,
       },
     }),

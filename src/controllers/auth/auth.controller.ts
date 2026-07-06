@@ -8,7 +8,6 @@ import { DevicePlatformEnum } from '../../modules/auth/enum/device-platform.enum
 import { VerifyDto } from '../../requests/auth/verift.dto';
 import authConfig from '../../config/auth.config';
 import { UserTypeEnum } from '../../modules/user/enums/user-type.enum';
-import { DeviceService } from '../../modules/auth/services/device.service';
 import slugify from 'slugify';
 import { JwtService } from '@nestjs/jwt';
 import * as bcrypt from 'bcrypt';
@@ -32,7 +31,6 @@ export class AuthController {
   constructor(
     private readonly userService: UserService,
     private readonly otpService: OtpService,
-    private readonly deviceService: DeviceService,
     private readonly jwtService: JwtService,
     private readonly emailService: EmailService,
   ) {
@@ -193,8 +191,6 @@ export class AuthController {
       `${user.id}`,
       '_',
     );
-
-    let device = await this.deviceService.findWithUUID(uuid);
 
     return this.jwtService.sign({
       userId: user.id,

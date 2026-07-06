@@ -3,7 +3,10 @@ version: "3.9"
 services:
 
   api:
-    build: .
+    build:
+      context: .
+      args:
+        DATABASE_URL: mysql://nestuser:nestpass@mysql:3306/nestdb
     container_name: nest_api
     restart: always
     ports:

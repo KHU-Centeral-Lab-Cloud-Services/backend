@@ -1,4 +1,5 @@
 import { EventEmitter2 } from '@nestjs/event-emitter';
+import internal from 'node:stream';
 
 export class BaseRepository<T extends Object> {
   readonly table: string;
@@ -52,7 +53,7 @@ export class BaseRepository<T extends Object> {
   }
 
   async update(
-    id: number,
+    id: any,
     data: any,
     options?: {
       actionBy?: number;
@@ -95,13 +96,10 @@ export class BaseRepository<T extends Object> {
     });
   }
 
-  async findById(id: number, includes = null): Promise<T> {
+  async findById(id: number | bigint, includes = null): Promise<T> {
     return this.client.findFirst({
       where: {
-        AND: {
-          id: id,
-          deletedAt: null,
-        },
+        id: id,
       },
       include: includes || this.includes,
     });
