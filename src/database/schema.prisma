@@ -101,6 +101,7 @@ model CustomerProfile {
   studentId       String?          @unique @map("student_id") @db.VarChar(10)
   userId          BigInt           @unique @map("user_id")
   user            User             @relation(fields: [userId], references: [id])
+  professorId     String?          @map("professor_id") @db.VarChar(6)
   serviceRequests ServiceRequest[]
   wallet          Wallet?
 
