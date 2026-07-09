@@ -22,7 +22,10 @@ import ThrottlerConfig from '../../config/throttler.config';
 import { renderFile } from 'ejs';
 import { join } from 'path';
 import { EmailService } from '../../modules/email/services/email.service';
-
+import { LoginDto } from '../../requests/auth/login.dto';
+import { CustomerTypeEnum, externalCustomerTypeEnum } from 'src/modules/auth/enum/customer-type-enum';
+import { AuthGroupService } from 'src/modules/auth/services/auth-group.service';
+import { customerProfileService } from 'src/modules/auth/services/profile.service';
 
 @ApiTags('auth')
 @Throttle(ThrottlerConfig.throttlers.public)
@@ -33,164 +36,206 @@ export class AuthController {
     private readonly otpService: OtpService,
     private readonly jwtService: JwtService,
     private readonly emailService: EmailService,
-  ) {
-  }
+    private readonly authGroupService: AuthGroupService,
+    private readonly customerProfileService: customerProfileService,
+  ) {}
 
   @ApiOperation({ summary: 'Login' })
   @ApiResponse({ status: 200, description: 'Login' })
   @Post('login')
   async login(
     @Request() req: any,
-    @Body() inputs: RegisterDto,
+    @Body() inputs: LoginDto,
     @I18n() i18n: I18nContext,
   ): Promise<object> {
     const user = await this.userService.findByEmail(inputs.email);
 
-    const deviceInfo = {
-      model: inputs?.model || req.headers['user-agent'] || 'unknown',
-      platform: inputs?.platform || DevicePlatformEnum.WEB_APP,
-      version: inputs?.version,
-      os: inputs?.os,
-      manufacturer: inputs?.manufacturer,
-    };
+    // const deviceInfo = {
+    //   model: inputs?.model || req.headers['user-agent'] || 'unknown',
+    //   platform: inputs?.platform || DevicePlatformEnum.WEB_APP,
+    //   version: inputs?.version,
+    //   os: inputs?.os,
+    //   manufacturer: inputs?.manufacturer,
+    // };
 
-    if (inputs.password) {
-      if (user && user.password) {
-        if (await bcrypt.compare(inputs.password, user.password)) {
-          const token = await this.generateJWTToken(user);
+    if (user && user.password) {
+      if (await bcrypt.compare(inputs.password, user.password)) {
+        const token = await this.generateJWTToken(user);
 
-          return {
-            message: i18n.t('auth.login.password.success'),
-            data: {
-              token: token,
-            },
-          };
-        } else {
-          throw new PasswordIncorrectException();
-        }
-      } else {
-        throw new UserNotFoundException();
-      }
-    }
-
-    const oldOtp = await this.otpService.findByIdentifier(inputs.email);
-
-    if (oldOtp) {
-      if (
-        Math.floor(
-          (new Date().getTime() - new Date(oldOtp.createdAt).getTime()) / 1000,
-        ) > authConfig.otp.expire_time
-      ) {
-        await this.otpService.delete(oldOtp.id);
-      } else {
         return {
-          message: i18n.t('auth.login.otp.success'),
+          message: i18n.t('auth.login.password.success'),
           data: {
-            secret: oldOtp.secret,
-            newUser: !user,
+            token: token,
           },
         };
-      }
-    }
-
-    const otp = await this.otpService.create({
-      code: Math.floor(100000 + Math.random() * 900000),
-      secret: crypto.randomBytes(20).toString('hex'),
-      payload: {
-        ipAddress:
-          req.headers['x-forwarded-for'] ||
-          req.socket.remoteAddress ||
-          'Unknown',
-        userAgent: deviceInfo.model,
-      },
-      identifier: inputs.email,
-    });
-
-    const emailBody = await renderFile(
-      join(global.__basedir, 'views', 'otp-code-email.view.ejs'), {
-        otp: otp.code,
-      },
-    );
-    await this.emailService.sendEmail(
-      inputs.email,
-      'otp code verification',
-      emailBody,
-    );
-
-    return {
-      message: i18n.t('auth.login.otp.success'),
-      data: {
-        secret: otp.secret,
-      },
-    };
-  }
-
-  @Post('verify')
-  @ApiOperation({ summary: 'Verify OTP code' })
-  @ApiResponse({ status: 200, description: 'token' })
-  async verify(
-    @Request() req: any,
-    @Body() inputs: VerifyDto,
-    @I18n() i18n: I18nContext,
-  ): Promise<object> {
-    const otp = await this.otpService.findByIdentifier(inputs.identifier);
-
-    let user,
-      token = null;
-
-    if (!otp) {
-      throw new InvalidOtpException();
-    }
-
-    const deviceInfo = {
-      model: inputs?.model || req.headers['user-agent'] || 'unknown',
-      platform: inputs?.platform || DevicePlatformEnum.WEB_APP,
-      version: inputs?.version,
-      os: inputs?.os,
-      manufacturer: inputs?.manufacturer,
-    };
-    if (
-      Math.floor(
-        (new Date().getTime() - new Date(otp.createdAt).getTime()) / 1000,
-      ) < authConfig.otp.expire_time
-    ) {
-      if (otp.code === inputs.code && otp.secret === inputs.secret) {
-        user = await this.userService.findByEmail(inputs.identifier);
-
-        if (!user) {
-          user = await this.userService.create({
-            email: inputs.identifier,
-            type: UserTypeEnum.USER,
-            verifiedAt: inputs.identifier.includes('@khu.ac.ir')
-              ? new Date()
-              : null,
-          });
-        }
-        token = await this.generateJWTToken(user);
-        await this.otpService.delete(otp.id);
       } else {
-        throw new IncorrectOtpException();
+        throw new PasswordIncorrectException();
       }
     } else {
-      await this.otpService.delete(otp.id);
-      throw new ExpireOtpException();
+      throw new UserNotFoundException();
     }
 
+    // const oldOtp = await this.otpService.findByIdentifier(inputs.email);
+
+    // if (oldOtp) {
+    //   if (
+    //     Math.floor(
+    //       (new Date().getTime() - new Date(oldOtp.createdAt).getTime()) / 1000,
+    //     ) > authConfig.otp.expire_time
+    //   ) {
+    //     await this.otpService.delete(oldOtp.id);
+    //   } else {
+    //     return {
+    //       message: i18n.t('auth.login.otp.success'),
+    //       data: {
+    //         secret: oldOtp.secret,
+    //         newUser: !user,
+    //       },
+    //     };
+    //   }
+    // }
+
+    // const otp = await this.otpService.create({
+    //   code: Math.floor(100000 + Math.random() * 900000),
+    //   secret: crypto.randomBytes(20).toString('hex'),
+    //   payload: {
+    //     ipAddress:
+    //       req.headers['x-forwarded-for'] ||
+    //       req.socket.remoteAddress ||
+    //       'Unknown',
+    //   },
+    //   identifier: inputs.email,
+    // });
+
+    // const emailBody = await renderFile(
+    //   join(global.__basedir, 'views', 'otp-code-email.view.ejs'), {
+    //     otp: otp.code,
+    //   },
+    // );
+    // await this.emailService.sendEmail(
+    //   inputs.email,
+    //   'otp code verification',
+    //   emailBody,
+    // );
+  }
+
+  // @Post('verify')
+  // @ApiOperation({ summary: 'Verify OTP code' })
+  // @ApiResponse({ status: 200, description: 'token' })
+  // async verify(
+  //   @Request() req: any,
+  //   @Body() inputs: VerifyDto,
+  //   @I18n() i18n: I18nContext,
+  // ): Promise<object> {
+  //   const otp = await this.otpService.findByIdentifier(inputs.identifier);
+
+  //   let user,
+  //     token = null;
+
+  //   if (!otp) {
+  //     throw new InvalidOtpException();
+  //   }
+
+  //   const deviceInfo = {
+  //     model: inputs?.model || req.headers['user-agent'] || 'unknown',
+  //     platform: inputs?.platform || DevicePlatformEnum.WEB_APP,
+  //     version: inputs?.version,
+  //     os: inputs?.os,
+  //     manufacturer: inputs?.manufacturer,
+  //   };
+  //   if (
+  //     Math.floor(
+  //       (new Date().getTime() - new Date(otp.createdAt).getTime()) / 1000,
+  //     ) < authConfig.otp.expire_time
+  //   ) {
+  //     if (otp.code === inputs.code && otp.secret === inputs.secret) {
+  //       user = await this.userService.findByEmail(inputs.identifier);
+
+  //       if (!user) {
+  //         user = await this.userService.create({
+  //           email: inputs.identifier,
+  //           type: UserTypeEnum.USER,
+  //           verifiedAt: inputs.identifier.includes('@khu.ac.ir')
+  //             ? new Date()
+  //             : null,
+  //         });
+  //       }
+  //       token = await this.generateJWTToken(user);
+  //       await this.otpService.delete(otp.id);
+  //     } else {
+  //       throw new IncorrectOtpException();
+  //     }
+  //   } else {
+  //     await this.otpService.delete(otp.id);
+  //     throw new ExpireOtpException();
+  //   }
+
+  //   return {
+  //     message: i18n.t('auth.verify.success'),
+  //     data: {
+  //       token: token,
+  //     },
+  //   };
+  // }
+
+  @Post('register')
+  async register(@Body() inputs: RegisterDto, @I18n() i18n: I18nContext): Promise<object> {
+    const createUserData = {
+      email: inputs.email,
+      password: inputs.password,
+      nationalCode: inputs.nationalId,
+      phoneNumber: '',
+      firstName: '',
+      lastName: '',
+      isActive: true,
+      isStaff: false,
+      isSuperuser: false,
+      dateJoined: new Date(),
+      verifiedAt: null,
+    }
+    const profileData = {
+      customerType: inputs.customerType,
+      externalType: inputs.externalCustomerType,
+    }
+    if (inputs.customerType === CustomerTypeEnum.STUDENT) {
+      createUserData.firstName = inputs.studentFirstName;
+      createUserData.lastName = inputs.studentLastName;
+      profileData['uniName'] = '';
+      profileData['studentId'] = inputs.studentId;
+    } else if (inputs.customerType === CustomerTypeEnum.PROFESSOR) {
+      createUserData.firstName = inputs.professorFirstName;
+      createUserData.lastName = inputs.professorLastName;
+      profileData['professorId'] = inputs.professorId;
+    } else if (inputs.customerType === CustomerTypeEnum.EXTERNAL) {
+      if (inputs.externalCustomerType === externalCustomerTypeEnum.REAL) {  
+        createUserData.firstName = inputs.realExternalFirstName;
+        createUserData.lastName = inputs.realExternalLastName;
+      } else if (inputs.externalCustomerType === externalCustomerTypeEnum.LEGAL) {
+        createUserData.firstName = inputs.legalExternalPersonName;
+        createUserData.lastName = inputs.legalExternalPersonName;
+        createUserData.phoneNumber = inputs.legalExternalPhoneNumber;
+        profileData['organName'] = inputs.legalExternalName;
+        profileData['organNationalId'] = inputs.legalExternalId;
+      }
+    }
+    const user = await this.userService.create(createUserData);
+
+    profileData['userId'] = user.id
+    const authGroup = await this.authGroupService.create({
+      name: 'customer',
+    });
+
+    const profile = await this.customerProfileService.create(profileData);
+
+    const token = await this.generateJWTToken(user);
     return {
-      message: i18n.t('auth.verify.success'),
-      data: {
-        token: token,
-      },
+      message: i18n.t('auth.register.success'),
+      data: { token: token, profile: profile },
     };
   }
 
-  async generateJWTToken(
-    user: any,
-  ) {
-    const uuid = slugify(
-      `${user.id}`,
-      '_',
-    );
+  async generateJWTToken(user: any) {
+    const uuid = slugify(`${user.id}`, '_');
 
     return this.jwtService.sign({
       userId: user.id,
