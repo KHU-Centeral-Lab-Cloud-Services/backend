@@ -1,0 +1,1174 @@
+{
+  "openapi": "3.0.0",
+  "paths": {
+    "/": {
+      "get": {
+        "operationId": "AppController_getHello",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "App"
+        ]
+      }
+    },
+    "/auth/login": {
+      "post": {
+        "operationId": "AuthController_login",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/LoginDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Login"
+          }
+        },
+        "summary": "Login",
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/auth/register": {
+      "post": {
+        "operationId": "AuthController_register",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/RegisterDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "201": {
+            "description": ""
+          }
+        },
+        "tags": [
+          "auth"
+        ]
+      }
+    },
+    "/user/complete-signUp": {
+      "put": {
+        "operationId": "UserController_completeSignUp",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CompleteSignUp"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully completed user signup"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "summary": "complete user signup & set password.",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/user/update": {
+      "put": {
+        "operationId": "UserController_update",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateUserInfoDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully updated user signup"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "summary": "Update user",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/user": {
+      "get": {
+        "operationId": "UserController_get",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Get current user"
+          },
+          "404": {
+            "description": "User not found"
+          }
+        },
+        "summary": "Get current user",
+        "tags": [
+          "user"
+        ]
+      }
+    },
+    "/admin/service": {
+      "post": {
+        "operationId": "ServiceAdminController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Create a new service"
+          }
+        },
+        "summary": "Create a new service",
+        "tags": [
+          "admin"
+        ]
+      },
+      "get": {
+        "operationId": "ServiceAdminController_index",
+        "parameters": [
+          {
+            "name": "id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "createdAtGte",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdAtLt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deletedAt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortValue",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "title",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ram",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cpuCore",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "storage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "duration",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "price",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List all services"
+          }
+        },
+        "summary": "List all services",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/service/{serviceId}": {
+      "get": {
+        "operationId": "ServiceAdminController_show",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Show a service"
+          },
+          "404": {
+            "description": "Service not found"
+          }
+        },
+        "summary": "Show a service by id",
+        "tags": [
+          "admin"
+        ]
+      },
+      "delete": {
+        "operationId": "ServiceAdminController_delete",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Delete a service"
+          },
+          "404": {
+            "description": "Service not found"
+          }
+        },
+        "summary": "Delete service by id",
+        "tags": [
+          "admin"
+        ]
+      },
+      "put": {
+        "operationId": "ServiceAdminController_update",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdateServiceDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Update a service"
+          },
+          "404": {
+            "description": "Service not found"
+          }
+        },
+        "summary": "Update service by id",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/service": {
+      "get": {
+        "operationId": "ServiceController_index",
+        "parameters": [
+          {
+            "name": "id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "createdAtGte",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdAtLt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deletedAt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortValue",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "title",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "ram",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "cpuCore",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "storage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "duration",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "price",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List all services"
+          }
+        },
+        "summary": "List all services",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/service/{serviceId}": {
+      "get": {
+        "operationId": "ServiceController_show",
+        "parameters": [
+          {
+            "name": "serviceId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Show a service"
+          },
+          "404": {
+            "description": "Service not found"
+          }
+        },
+        "summary": "Show a service by id",
+        "tags": [
+          "service"
+        ]
+      }
+    },
+    "/purchase": {
+      "post": {
+        "operationId": "PurchaseController_purchase",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/PurchaseDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Purchase"
+          },
+          "404": {
+            "description": "Service not found"
+          }
+        },
+        "summary": "Purchase",
+        "tags": [
+          "Purchase"
+        ]
+      },
+      "get": {
+        "operationId": "PurchaseController_index",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "list of user purchases"
+          }
+        },
+        "summary": "List user purchases",
+        "tags": [
+          "Purchase"
+        ]
+      }
+    },
+    "/purchase/{id}": {
+      "get": {
+        "operationId": "PurchaseController_show",
+        "parameters": [
+          {
+            "name": "purchaseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Purchase data"
+          },
+          "404": {
+            "description": "Purchase not found"
+          }
+        },
+        "summary": "Show a purchase",
+        "tags": [
+          "Purchase"
+        ]
+      }
+    },
+    "/purchase/pay": {
+      "put": {
+        "operationId": "PurchaseController_payPurchase",
+        "parameters": [
+          {
+            "name": "purchaseId",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Pay for a purchase, returning a purchase"
+          },
+          "404": {
+            "description": "Purchase not found"
+          }
+        },
+        "summary": "Pay for a purchase",
+        "tags": [
+          "Purchase"
+        ]
+      }
+    },
+    "/admin/payment": {
+      "get": {
+        "operationId": "PaymentAdminController_index",
+        "parameters": [
+          {
+            "name": "id",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "array",
+              "items": {
+                "type": "string"
+              }
+            }
+          },
+          {
+            "name": "createdAtGte",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "createdAtLt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "format": "date-time",
+              "type": "string"
+            }
+          },
+          {
+            "name": "deletedAt",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "perPage",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "page",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "sortKey",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "string"
+            }
+          },
+          {
+            "name": "sortValue",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "userId",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          },
+          {
+            "name": "status",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "enum": [
+                "pending",
+                "need_admin_approval",
+                "success",
+                "rejected",
+                "approved"
+              ],
+              "type": "string"
+            }
+          },
+          {
+            "name": "paymentCode",
+            "required": false,
+            "in": "query",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "List of payments"
+          }
+        },
+        "summary": "List all payments",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/payment/{id}": {
+      "get": {
+        "operationId": "PaymentAdminController_show",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Payment data"
+          },
+          "404": {
+            "description": "Payment not found"
+          }
+        },
+        "summary": "Show payment",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/admin/payment/{id}/status": {
+      "patch": {
+        "operationId": "PaymentAdminController_updateStatus",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "number"
+            }
+          }
+        ],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/UpdatePaymentStatusDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "update payment status"
+          },
+          "404": {
+            "description": "Payment not found"
+          }
+        },
+        "summary": "Update payment status",
+        "tags": [
+          "admin"
+        ]
+      }
+    },
+    "/message": {
+      "post": {
+        "operationId": "MessageController_create",
+        "parameters": [],
+        "requestBody": {
+          "required": true,
+          "content": {
+            "application/json": {
+              "schema": {
+                "$ref": "#/components/schemas/CreateMessageDto"
+              }
+            }
+          }
+        },
+        "responses": {
+          "200": {
+            "description": "Successfully created"
+          }
+        },
+        "summary": "Create message",
+        "tags": [
+          "Message"
+        ]
+      },
+      "get": {
+        "operationId": "MessageController_index",
+        "parameters": [],
+        "responses": {
+          "200": {
+            "description": "Message list"
+          }
+        },
+        "summary": "List user messages",
+        "tags": [
+          "Message"
+        ]
+      }
+    },
+    "/message/{id}": {
+      "get": {
+        "operationId": "MessageController_show",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Message details"
+          },
+          "404": {
+            "description": "Message not found"
+          }
+        },
+        "summary": "Get message by ID",
+        "tags": [
+          "Message"
+        ]
+      },
+      "delete": {
+        "operationId": "MessageController_delete",
+        "parameters": [
+          {
+            "name": "id",
+            "required": true,
+            "in": "path",
+            "schema": {
+              "type": "string"
+            }
+          }
+        ],
+        "responses": {
+          "200": {
+            "description": "Message deleted successfully"
+          },
+          "404": {
+            "description": "Message not found"
+          }
+        },
+        "summary": "Delete message by ID",
+        "tags": [
+          "Message"
+        ]
+      }
+    }
+  },
+  "info": {
+    "title": "cloud-services",
+    "description": "KHU Centeral Lab cloud services",
+    "version": "1.0",
+    "contact": {}
+  },
+  "tags": [],
+  "servers": [],
+  "components": {
+    "schemas": {
+      "LoginDto": {
+        "type": "object",
+        "properties": {
+          "nationalId": {
+            "type": "string",
+            "description": "National ID"
+          },
+          "email": {
+            "type": "string",
+            "description": "Email"
+          },
+          "password": {
+            "type": "string",
+            "description": "Password"
+          }
+        },
+        "required": [
+          "nationalId",
+          "email"
+        ]
+      },
+      "RegisterDto": {
+        "type": "object",
+        "properties": {
+          "customerType": {
+            "type": "string"
+          },
+          "externalCustomerType": {
+            "type": "string"
+          },
+          "email": {
+            "type": "string"
+          },
+          "password": {
+            "type": "string"
+          },
+          "nationalId": {
+            "type": "string",
+            "description": "National ID"
+          },
+          "studentId": {
+            "type": "string",
+            "description": "Student ID"
+          },
+          "studentFirstName": {
+            "type": "string",
+            "description": "Student First Name"
+          },
+          "studentLastName": {
+            "type": "string",
+            "description": "Student Last Name"
+          },
+          "professorId": {
+            "type": "string",
+            "description": "Professor ID"
+          },
+          "professorFirstName": {
+            "type": "string",
+            "description": "Professor First Name"
+          },
+          "professorLastName": {
+            "type": "string",
+            "description": "Professor Last Name"
+          },
+          "legalExternalId": {
+            "type": "string",
+            "description": "Legal External ID"
+          },
+          "legalExternalName": {
+            "type": "string",
+            "description": "Legal External Name"
+          },
+          "legalExternalPhoneNumber": {
+            "type": "string",
+            "description": "Legal External Phone Number"
+          },
+          "legalExternalPersonName": {
+            "type": "string",
+            "description": "Legal External Person Name"
+          },
+          "realExternalFirstName": {
+            "type": "string",
+            "description": "Real External First Name"
+          },
+          "realExternalLastName": {
+            "type": "string",
+            "description": "Real External Last Name"
+          },
+          "realExternalPhoneNumber": {
+            "type": "string",
+            "description": "Real External Phone Number"
+          },
+          "realExternalEmail": {
+            "type": "string",
+            "description": "Real External Email"
+          },
+          "realExternalNationalId": {
+            "type": "string",
+            "description": "Real External National ID"
+          }
+        },
+        "required": [
+          "customerType",
+          "email",
+          "password",
+          "nationalId"
+        ]
+      },
+      "CompleteSignUp": {
+        "type": "object",
+        "properties": {
+          "password": {
+            "type": "string"
+          },
+          "confirmPassword": {
+            "type": "string"
+          }
+        },
+        "required": [
+          "password",
+          "confirmPassword"
+        ]
+      },
+      "UpdateUserInfoDto": {
+        "type": "object",
+        "properties": {
+          "firstName": {
+            "type": "string"
+          },
+          "lastName": {
+            "type": "string"
+          },
+          "phoneNumber": {
+            "type": "string"
+          },
+          "nationalId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "firstName",
+          "lastName"
+        ]
+      },
+      "CreateServiceDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "ram": {
+            "type": "number"
+          },
+          "cpuCore": {
+            "type": "number"
+          },
+          "storage": {
+            "type": "number"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          },
+          "graphic": {
+            "type": "boolean"
+          }
+        },
+        "required": [
+          "title",
+          "ram",
+          "cpuCore",
+          "storage",
+          "duration",
+          "price",
+          "graphic"
+        ]
+      },
+      "UpdateServiceDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "ram": {
+            "type": "number"
+          },
+          "cpuCore": {
+            "type": "number"
+          },
+          "storage": {
+            "type": "number"
+          },
+          "duration": {
+            "type": "number"
+          },
+          "price": {
+            "type": "number"
+          },
+          "graphic": {
+            "type": "boolean"
+          }
+        }
+      },
+      "PurchaseDto": {
+        "type": "object",
+        "properties": {
+          "serviceId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "serviceId"
+        ]
+      },
+      "UpdatePaymentStatusDto": {
+        "type": "object",
+        "properties": {
+          "status": {
+            "type": "string",
+            "enum": [
+              "pending",
+              "need_admin_approval",
+              "success",
+              "rejected",
+              "approved"
+            ]
+          }
+        },
+        "required": [
+          "status"
+        ]
+      },
+      "CreateMessageDto": {
+        "type": "object",
+        "properties": {
+          "title": {
+            "type": "string"
+          },
+          "text": {
+            "type": "string"
+          },
+          "purchaseId": {
+            "type": "number"
+          }
+        },
+        "required": [
+          "title",
+          "text"
+        ]
+      }
+    }
+  }
+}
