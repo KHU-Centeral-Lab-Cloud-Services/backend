@@ -26,6 +26,7 @@ import { LoginDto } from '../../requests/auth/login.dto';
 import { CustomerTypeEnum, externalCustomerTypeEnum } from 'src/modules/auth/enum/customer-type-enum';
 import { AuthGroupService } from 'src/modules/auth/services/auth-group.service';
 import { customerProfileService } from 'src/modules/auth/services/profile.service';
+import { WalletService } from 'src/modules/payment/services/wallet.service';
 
 @ApiTags('auth')
 @Throttle(ThrottlerConfig.throttlers.public)
@@ -38,6 +39,7 @@ export class AuthController {
     private readonly emailService: EmailService,
     private readonly authGroupService: AuthGroupService,
     private readonly customerProfileService: customerProfileService,
+    private readonly walletService: WalletService,
   ) {}
 
   @ApiOperation({ summary: 'Login' })
@@ -226,6 +228,10 @@ export class AuthController {
     });
 
     const profile = await this.customerProfileService.create(profileData);
+    await this.walletService.create({
+      balance: 0,
+      customerProfileId: profile.id,
+    })
 
     const token = await this.generateJWTToken(user);
     return {
