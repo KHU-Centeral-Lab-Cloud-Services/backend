@@ -15,12 +15,12 @@ model User {
   username     String?   @db.VarChar(150)
   firstName    String    @map("first_name") @db.VarChar(150)
   lastName     String    @map("last_name") @db.VarChar(150)
-  email        String    @db.VarChar(254)
+  email        String    @db.VarChar(254) @unique
   isStaff      Boolean   @map("is_staff")
   isActive     Boolean   @map("is_active")
   dateJoined   DateTime  @map("date_joined") @db.DateTime(6)
   nationalCode String    @unique @map("national_code") @db.VarChar(10)
-  phoneNumber  String    @unique @map("phone_number") @db.VarChar(13)
+  phoneNumber  String    @map("phone_number") @db.VarChar(13)
   verifiedAt   DateTime? @db.DateTime(6)
 
   groups             CustomUserGroup[]
@@ -231,8 +231,8 @@ model Order {
 
 model Wallet {
   id                BigInt              @id @default(autoincrement())
-  createdAt         DateTime            @map("created_at") @db.DateTime(6)
-  updatedAt         DateTime            @map("updated_at") @db.DateTime(6)
+  createdAt         DateTime            @map("created_at") @db.DateTime(6) @default(now())
+  updatedAt         DateTime            @map("updated_at") @db.DateTime(6) @updatedAt
   balance           Decimal             @db.Decimal(15, 0)
   customerProfileId BigInt              @unique @map("customer_profile_id")
   customerProfile   CustomerProfile     @relation(fields: [customerProfileId], references: [id])
