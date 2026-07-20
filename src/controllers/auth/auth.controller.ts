@@ -27,6 +27,7 @@ import { CustomerTypeEnum, externalCustomerTypeEnum } from 'src/modules/auth/enu
 import { AuthGroupService } from 'src/modules/auth/services/auth-group.service';
 import { customerProfileService } from 'src/modules/auth/services/profile.service';
 import { WalletService } from 'src/modules/payment/services/wallet.service';
+import UserExistsException from 'src/modules/user/exceptions/user-exists.exception';
 
 @ApiTags('auth')
 @Throttle(ThrottlerConfig.throttlers.public)
@@ -182,6 +183,12 @@ export class AuthController {
 
   @Post('register')
   async register(@Body() inputs: RegisterDto, @I18n() i18n: I18nContext): Promise<object> {
+
+    const formerUser = await this.userService.findByEmail(inputs.email);
+    const formerUserCode = await this.userService.findByNationalCode(inputs.nationalId);
+    if (formerUser || formerUserCode) {
+      throw new UserExistsException();
+    }
     const createUserData = {
       email: inputs.email,
       password: inputs.password,
@@ -223,9 +230,13 @@ export class AuthController {
     const user = await this.userService.create(createUserData);
 
     profileData['userId'] = user.id
-    const authGroup = await this.authGroupService.create({
-      name: 'customer',
-    });
+    const authGroup = await this.authGroupService.findByName('customer');
+    if (!authGroup) {
+      await this.authGroupService.create({
+        name: 'customer',
+      });
+    }
+
 
     const profile = await this.customerProfileService.create(profileData);
     await this.walletService.create({
