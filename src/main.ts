@@ -3,6 +3,8 @@ import { AppModule } from './app.module';
 import { ValidationPipe } from '@nestjs/common';
 import { DocumentBuilder, SwaggerModule } from '@nestjs/swagger';
 import { join } from 'path';
+import * as fs from 'fs';
+
 
 async function bootstrap() {
   global.__basedir = join(__dirname, '../src');
@@ -25,7 +27,10 @@ async function bootstrap() {
     .build();
   const document = SwaggerModule.createDocument(app, config);
   SwaggerModule.setup('api', app, document);
-
+  fs.writeFileSync(
+    './openapi.json',
+    JSON.stringify(document, null, 2),
+  );
   await app.listen(3002);
 }
 

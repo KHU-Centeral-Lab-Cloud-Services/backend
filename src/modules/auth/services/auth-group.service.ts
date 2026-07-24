@@ -17,4 +17,14 @@ export class AuthGroupService extends BaseRepository<AuthGroup> {
       client: prismaService.authGroup,
     });
   }
+
+  async findByName(name: string) {
+    return this.client.findFirst(
+      {
+        where: {
+          name: name,
+        }
+      }
+    )
+  }
 }

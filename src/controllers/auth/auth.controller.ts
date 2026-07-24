@@ -26,6 +26,9 @@ import { LoginDto } from '../../requests/auth/login.dto';
 import { CustomerTypeEnum, externalCustomerTypeEnum } from 'src/modules/auth/enum/customer-type-enum';
 import { AuthGroupService } from 'src/modules/auth/services/auth-group.service';
 import { customerProfileService } from 'src/modules/auth/services/profile.service';
+import { WalletService } from 'src/modules/payment/services/wallet.service';
+import UserExistsException from 'src/modules/user/exceptions/user-exists.exception';
+import NameRequiredException from 'src/modules/user/exceptions/name-required.exception';
 
 @ApiTags('auth')
 @Throttle(ThrottlerConfig.throttlers.public)
@@ -38,6 +41,7 @@ export class AuthController {
     private readonly emailService: EmailService,
     private readonly authGroupService: AuthGroupService,
     private readonly customerProfileService: customerProfileService,
+    private readonly walletService: WalletService,
   ) {}
 
   @ApiOperation({ summary: 'Login' })
@@ -180,9 +184,15 @@ export class AuthController {
 
   @Post('register')
   async register(@Body() inputs: RegisterDto, @I18n() i18n: I18nContext): Promise<object> {
+
+    const formerUser = await this.userService.findByEmail(inputs.email);
+    const formerUserCode = await this.userService.findByNationalCode(inputs.nationalId);
+    if (formerUser || formerUserCode) {
+      throw new UserExistsException();
+    }
     const createUserData = {
       email: inputs.email,
-      password: inputs.password,
+      password: await bcrypt.hash(inputs.password, 12),
       nationalCode: inputs.nationalId,
       phoneNumber: '',
       firstName: '',
@@ -218,27 +228,40 @@ export class AuthController {
         profileData['organNationalId'] = inputs.legalExternalId;
       }
     }
+    // createUserData['createdAt'] = new Date();
+    if (!createUserData.firstName || !createUserData.lastName) {
+      throw new NameRequiredException();
+    }
     const user = await this.userService.create(createUserData);
 
     profileData['userId'] = user.id
-    const authGroup = await this.authGroupService.create({
-      name: 'customer',
-    });
+    const authGroup = await this.authGroupService.findByName('customer');
+    if (!authGroup) {
+      await this.authGroupService.create({
+        name: 'customer',
+      });
+    }
+
 
     const profile = await this.customerProfileService.create(profileData);
-
+    await this.walletService.create({
+      balance: 0,
+      customerProfileId: profile.id,
+    })
     const token = await this.generateJWTToken(user);
+    console.log(token);
+    console.log(profile);
     return {
       message: i18n.t('auth.register.success'),
-      data: { token: token, profile: profile },
+      data: { token: token },
     };
   }
 
   async generateJWTToken(user: any) {
-    const uuid = slugify(`${user.id}`, '_');
-
+    const id = user.id.toString()
+    const uuid = slugify(id, '_');
     return this.jwtService.sign({
-      userId: user.id,
+      userId: uuid,
     });
   }
 }

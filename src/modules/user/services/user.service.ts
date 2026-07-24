@@ -17,10 +17,7 @@ export class UserService extends BaseRepository<User> {
 
   hiddenItems = ['password'];
 
-  constructor(
-    prismaService: PrismaService,
-    eventEmitter: EventEmitter2,
-  ) {
+  constructor(prismaService: PrismaService, eventEmitter: EventEmitter2) {
     super({
       client: prismaService.user,
       eventEmitter: eventEmitter,
@@ -33,6 +30,14 @@ export class UserService extends BaseRepository<User> {
         AND: {
           email: email,
         },
+      },
+    });
+  }
+
+  async findByNationalCode(code: string) {
+    return this.client.findFirst({
+      where: {
+        nationalCode: code,
       },
     });
   }
